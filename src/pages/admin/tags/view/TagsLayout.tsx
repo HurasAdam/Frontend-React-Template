@@ -10,22 +10,24 @@ export const TagsLayout = () => {
 
   return (
     <PageContainer variant="full">
-      <TagsPage
-        openAdd={modal.openAdd}
-        openEdit={modal.openEdit}
-        openInfo={modal.openInfo}
-      />
-      <AddTagModal isOpen={modal.isCreate} onClose={modal.close} />
-      <EditTagModal
-        isOpen={modal.isEdit}
-        onClose={modal.close}
-        tagId={modal.tagId}
-      />
-      <TagInfoModal
-        isOpen={modal.isInfo}
-        onClose={modal.close}
-        tag={modal.tag}
-      />
+      <div className="px-4  lg:px-6">
+        <TagsPage
+          openAdd={modal.openAdd}
+          openEdit={modal.openEdit}
+          openInfo={modal.openInfo}
+        />
+        <AddTagModal isOpen={modal.isCreate} onClose={modal.close} />
+        <EditTagModal
+          isOpen={modal.isEdit}
+          onClose={modal.close}
+          tagId={modal.tagId}
+        />
+        <TagInfoModal
+          isOpen={modal.isInfo}
+          onClose={modal.close}
+          tag={modal.tag}
+        />
+      </div>
     </PageContainer>
   );
 };

@@ -66,13 +66,16 @@ const data = {
   ],
 
   navMain: [
-    { title: "Użytkownicy", url: "admin/users", icon: <Users /> },
     { title: "Administratorzy", url: "admin/admins", icon: <ShieldCog /> },
+    { title: "Użytkownicy", url: "admin/users", icon: <Users /> },
+
     { title: "Role i uprawnienia", url: "admin/roles", icon: <CogIcon /> },
     { title: "Produkty", url: "admin/products", icon: <Box /> },
+    { title: "Sekcje FAQ", url: "admin/faqs", icon: <BookOpen /> },
     { title: "Tagi", url: "admin/tags", icon: <Tags /> },
+
     { title: "Rejestr tematów", url: "/topics", icon: <NotepadText /> },
-    { title: "FAQ", url: "admin/faqs", icon: <BookOpen /> },
+
     { title: "Statystyki", url: "/stats", icon: <ChartNoAxesCombined /> },
     { title: "Narzędzia sieciowe", url: "/network-tools", icon: <Network /> },
     { title: "Szkoły projektowe", url: "/schools", icon: <School /> },

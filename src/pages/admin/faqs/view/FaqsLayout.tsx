@@ -11,7 +11,9 @@ const FaqsLayout = () => {
 
   return (
     <PageContainer variant="full">
-      <FaqsPage openAdd={openAdd} />
+      <div className="px-4  lg:px-6">
+        <FaqsPage openAdd={openAdd} />
+      </div>
     </PageContainer>
   );
 };

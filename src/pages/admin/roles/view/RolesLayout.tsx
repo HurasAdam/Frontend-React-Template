@@ -10,7 +10,9 @@ export const RolesLayout = () => {
   };
   return (
     <PageContainer variant="full">
-      <RolesPage openAdd={openAdd} />
+      <div className="px-4  lg:px-6">
+        <RolesPage openAdd={openAdd} />
+      </div>
     </PageContainer>
   );
 };

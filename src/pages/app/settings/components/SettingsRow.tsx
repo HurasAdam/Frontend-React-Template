@@ -1,6 +1,6 @@
 interface Props {
   title: string;
-  description: string;
+  description: React.ReactNode;
   right: React.ReactNode;
 }
 

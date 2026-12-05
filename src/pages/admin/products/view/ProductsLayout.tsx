@@ -7,9 +7,11 @@ export const ProductsLayout = () => {
   const modal = useProductModal();
   return (
     <PageContainer variant="full">
-      <ProductsPage openAdd={modal.openAdd} />
+      <div className="px-4  lg:px-6">
+        <ProductsPage openAdd={modal.openAdd} />
 
-      <AddProductModal isOpen={modal.isOpen} onClose={modal.close} />
+        <AddProductModal isOpen={modal.isOpen} onClose={modal.close} />
+      </div>
     </PageContainer>
   );
 };

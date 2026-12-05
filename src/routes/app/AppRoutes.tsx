@@ -3,7 +3,7 @@ import { AdminLayout } from "../../layouts/AdminLayout";
 import { BaseLayout } from "../../layouts/BaseLayout";
 import { AdminsPage } from "../../pages/admin/admins/view/AdminsPage";
 import { AdminDashboardPage } from "../../pages/admin/dashboard/view/AdminDashboardPage";
-import AddFaqLayout from "../../pages/admin/faq/view/AddFaqLayout";
+import AddFaqLayout from "../../pages/admin/faq/view/FaqSettingsLayout";
 import FaqsLayout from "../../pages/admin/faqs/view/FaqsLayout";
 import { ProductLayout } from "../../pages/admin/product/view/ProductLayout";
 import { ProductsLayout } from "../../pages/admin/products/view/ProductsLayout";
@@ -17,10 +17,15 @@ import { ArticlesLayout } from "../../pages/app/articles/view/ArticlesLayout";
 import { DashboardLayout } from "../../pages/app/dashboard/view/DashboardLayout";
 
 import { WorkspaceLayout } from "../../layouts/WorkspaceLayout";
+import FaqQuestionsLayout from "../../pages/admin/faq/view/FaqQuestionsLayout";
+import FaqSettingsLayout from "../../pages/admin/faq/view/FaqSettingsLayout";
 import { ArticleHistoryLayout } from "../../pages/app/article/view/ArticleHistoryLayout";
 import { ArticleLayout } from "../../pages/app/article/view/ArticleLayout";
 import { EditArticleLayout } from "../../pages/app/article/view/EditArticleLayout";
 import { DraftArticlesLayout } from "../../pages/app/draft-articles/view/DraftArticlesLayout";
+import { FaqDetailsLayout } from "../../pages/app/faq-details/view/FaqDetailsLayout";
+import { UserFaqSettingsLayout } from "../../pages/app/faq-settings/view/UserFaqSettingsLayout";
+import { UserFaqsLayout } from "../../pages/app/faqs/view/UserFaqsLayout";
 import { UsefulLinksLayout } from "../../pages/app/important-links/views/UsefulLinksLayout";
 import { NewArticleLayout } from "../../pages/app/newArticle/view/NewArticleLayout";
 import { NewWorkspaceLayout } from "../../pages/app/newWorkspace/view/NewWorkspaceLayout";
@@ -28,6 +33,7 @@ import { RegisterActivityLayout } from "../../pages/app/register-activity/view/R
 import { ReviewScheduledArticlesLayout } from "../../pages/app/review-scheduled-articles/view/ReviewScheduledArticlesLayout";
 import { SettingsLayout as AppSettingsLayout } from "../../pages/app/settings/view/SettingsLayout";
 import { SettingsPage } from "../../pages/app/settings/view/SettingsPage";
+import { UserLabelsLayout } from "../../pages/app/user-labels/view/UserLabelsLayout";
 import WorkspaceArticleLayout from "../../pages/app/workspace/subpages/article/view/WorkspaceArticleLayout";
 import { FolderLayout } from "../../pages/app/workspace/subpages/folder/view/FolderLayout";
 import { FoldersLayout } from "../../pages/app/workspace/subpages/folders/view/FoldersLayout";
@@ -75,11 +81,18 @@ export const AppRoutes = () => {
             <Route path="/articles/new" element={<NewArticleLayout />} />
             <Route path="/workspaces/new" element={<NewWorkspaceLayout />} />
             <Route path="/important-links" element={<UsefulLinksLayout />} />
+            <Route path="/faqs" element={<UserFaqsLayout />} />
+            <Route path="/faqs/:faqId" element={<FaqDetailsLayout />} />
+            <Route
+              path="/faqs/:faqId/settings"
+              element={<UserFaqSettingsLayout />}
+            />
             <Route
               path="/register-activity"
               element={<RegisterActivityLayout />}
             />
             <Route path="/settings" element={<AppSettingsLayout />} />
+            <Route path="/settings/my-labels" element={<UserLabelsLayout />} />
           </Route>
         </Route>
 
@@ -119,6 +132,14 @@ export const AppRoutes = () => {
               <Route path="/admin/products/:id" element={<ProductLayout />} />
               <Route path="/admin/tags" element={<TagsLayout />} />
               <Route path="/admin/faqs" element={<FaqsLayout />} />
+              <Route
+                path="/admin/faqs/:faqId/settings"
+                element={<FaqSettingsLayout />}
+              />
+              <Route
+                path="/admin/faqs/:faqId/questions"
+                element={<FaqQuestionsLayout />}
+              />
               <Route path="/admin/faqs/new" element={<AddFaqLayout />} />
 
               <Route

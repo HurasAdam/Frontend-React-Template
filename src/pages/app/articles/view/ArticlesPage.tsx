@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import {
+  Bookmark,
   Check,
   ChevronDown,
   ChevronRight,
@@ -25,6 +26,7 @@ import {
   Plus,
   Search,
   Star,
+  Tags,
   X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -32,6 +34,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useFindArticlesQuery } from "../../../../hooks/articles/queries/use-articles.queries";
 import { useFindCategoriesByProductQuery } from "../../../../hooks/product-categories/queries/use-product-categories.queries";
 import { useFindProductsQuery } from "../../../../hooks/products/queries/use-products.queries";
+import { useFindMyLabelsQuery } from "../../../../hooks/user-labels/queries/use-user-labels.queries";
 
 type ArticleReviewStatus =
   | "DRAFT"
@@ -82,7 +85,7 @@ type Product = {
   labelColor: string;
 };
 
-const PAGE_SIZE = 50;
+const PAGE_SIZE = 20;
 
 const reviewStatusConfig: Record<
   ArticleReviewStatus,
@@ -157,11 +160,13 @@ const pluralizeArticles = (count: number) => {
 export function ArticlesPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const { data: userLabels = [] } = useFindMyLabelsQuery();
 
   // URL jest źródłem prawdy dla filtrów i paginacji.
   const searchParam = searchParams.get("search") ?? "";
   const productFilter = searchParams.get("product") ?? "all";
   const categoryFilter = searchParams.get("category") ?? "all";
+  const userLabelFilter = searchParams.get("userLabelId") ?? "all";
 
   const parsedPage = Number(searchParams.get("page"));
   const currentPage =
@@ -217,6 +222,7 @@ export function ArticlesPage() {
       search: debouncedSearch || undefined,
       product: productFilter !== "all" ? productFilter : undefined,
       category: categoryFilter !== "all" ? categoryFilter : undefined,
+      userLabelId: userLabelFilter !== "all" ? userLabelFilter : undefined,
       page: currentPage,
       limit: PAGE_SIZE,
     });
@@ -240,7 +246,10 @@ export function ArticlesPage() {
   );
 
   const hasActiveFilters =
-    search.trim() !== "" || productFilter !== "all" || categoryFilter !== "all";
+    search.trim() !== "" ||
+    productFilter !== "all" ||
+    categoryFilter !== "all" ||
+    userLabelFilter !== "all";
 
   // Zmiana produktu resetuje kategorię i paginację.
   const handleProductChange = (value: string) => {
@@ -279,6 +288,23 @@ export function ArticlesPage() {
     });
 
     setOpenCategory(false);
+  };
+
+  // Zmiana etykiety resetuje paginację.
+  const handleUserLabelChange = (value: string) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+
+      if (value === "all") {
+        next.delete("userLabelId");
+      } else {
+        next.set("userLabelId", value);
+      }
+
+      next.delete("page");
+
+      return next;
+    });
   };
 
   const clearSearch = () => {
@@ -601,6 +627,84 @@ export function ArticlesPage() {
               </Command>
             </PopoverContent>
           </Popover>
+
+          {/* User label */}
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                role="combobox"
+                className={cn(
+                  "h-10 w-full justify-between gap-2 rounded-lg border-border/60 bg-background px-3 text-[12px] font-medium shadow-none transition-colors hover:bg-muted/40 sm:w-[190px]",
+                  userLabelFilter !== "all" &&
+                    "border-primary/30 bg-primary/[0.035] text-foreground",
+                )}
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  <Tags className="size-3.5 shrink-0 text-muted-foreground" />
+                  <span className="truncate">
+                    {userLabels.find((label) => label.id === userLabelFilter)
+                      ?.name ?? "Wszystkie etykiety"}
+                  </span>
+                </span>
+
+                <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
+              </Button>
+            </PopoverTrigger>
+
+            <PopoverContent
+              align="end"
+              className="w-[var(--radix-popover-trigger-width)] min-w-[230px] rounded-xl p-0"
+            >
+              <Command>
+                <CommandInput placeholder="Wyszukaj etykietę..." />
+                <CommandList className="max-h-[280px]">
+                  <CommandEmpty>Nie znaleziono etykiety.</CommandEmpty>
+
+                  <CommandGroup>
+                    <CommandItem
+                      value="Wszystkie etykiety"
+                      onSelect={() => handleUserLabelChange("all")}
+                    >
+                      Wszystkie etykiety
+                      <Check
+                        className={cn(
+                          "ml-auto size-4 text-primary",
+                          userLabelFilter === "all"
+                            ? "opacity-100"
+                            : "opacity-0",
+                        )}
+                      />
+                    </CommandItem>
+
+                    {userLabels.map((label) => (
+                      <CommandItem
+                        key={label.id}
+                        value={label.name}
+                        onSelect={() => handleUserLabelChange(label.id)}
+                      >
+                        <span
+                          className="size-2 shrink-0 rounded-full"
+                          style={{ backgroundColor: label.color }}
+                        />
+                        <span className="truncate">{label.name}</span>
+
+                        <Check
+                          className={cn(
+                            "ml-auto size-4 text-primary",
+                            userLabelFilter === label.id
+                              ? "opacity-100"
+                              : "opacity-0",
+                          )}
+                        />
+                      </CommandItem>
+                    ))}
+                  </CommandGroup>
+                </CommandList>
+              </Command>
+            </PopoverContent>
+          </Popover>
         </div>
 
         {/* Active filters */}
@@ -659,6 +763,35 @@ export function ArticlesPage() {
               </button>
             )}
 
+            {userLabelFilter !== "all" && (
+              <button
+                type="button"
+                onClick={() => handleUserLabelChange("all")}
+                className={cn(
+                  "group inline-flex h-7 items-center gap-1.5 rounded-md border px-2.5 text-[11px] transition-colors",
+                  userLabels.find((label) => label.id === userLabelFilter)
+                    ?.color === "indigo" &&
+                    "border-indigo-500/30 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400",
+                  userLabels.find((label) => label.id === userLabelFilter)
+                    ?.color === "fuchsia" &&
+                    "border-fuchsia-500/30 bg-fuchsia-500/10 text-fuchsia-600 dark:text-fuchsia-400",
+                  userLabels.find((label) => label.id === userLabelFilter)
+                    ?.color === "teal" &&
+                    "border-teal-500/30 bg-teal-500/10 text-teal-600 dark:text-teal-400",
+                )}
+              >
+                <Bookmark className="size-3" />
+
+                <span className="opacity-70">Moja etykieta:</span>
+
+                <span className="max-w-[120px] truncate font-semibold">
+                  {userLabels.find((label) => label.id === userLabelFilter)
+                    ?.name ?? "Nieznana"}
+                </span>
+
+                <X className="size-3 opacity-60 transition-opacity group-hover:opacity-100" />
+              </button>
+            )}
             <button
               type="button"
               onClick={clearFilters}

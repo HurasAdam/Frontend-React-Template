@@ -1,4 +1,4 @@
-import { Moon, Sun } from "lucide-react";
+import { Moon, MoonStar, Sun } from "lucide-react";
 
 import {
   Select,
@@ -89,6 +89,19 @@ export function ModeToggle() {
             <div className="flex flex-col items-start">
               <span className="text-xs text-muted-foreground">Ciemny</span>
             </div>
+          </div>
+        </SelectItem>
+
+        <SelectItem
+          value="magic-blue"
+          className="rounded-xl cursor-pointer transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="flex items-center justify-center size-7 rounded-lg bg-blue-500/10">
+              <MoonStar className="size-4 text-blue-400" />
+            </div>
+
+            <span className="text-xs text-muted-foreground">Nocny błękit</span>
           </div>
         </SelectItem>
       </SelectContent>

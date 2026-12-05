@@ -5,7 +5,9 @@
 
 import {
   Archive,
+  ArrowLeft,
   Bell,
+  Check,
   CheckCircle2,
   ChevronRight,
   Clock3,
@@ -21,6 +23,7 @@ import {
   Pin,
   Plus,
   Sparkles,
+  Star,
   Tags,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -41,8 +44,18 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
+import { getUserLabelColor } from "../../../../constants/user-label-colors";
 import { useFindArticleQuery } from "../../../../hooks/articles/queries/use-articles.queries";
+
+import { useSetUserArticleLabel } from "../../../../hooks/user-article-labels/actions/setLabel";
+import { useFindUserArticleLabelByArticleIdQuery } from "../../../../hooks/user-article-labels/queries/use-user-article-labels.queries";
+import { useFindMyLabelsQuery } from "../../../../hooks/user-labels/queries/use-user-labels.queries";
 import ArticleModalsSection from "../components/ArticleModalsSection";
 import {
   ArticleReviewBanner,
@@ -126,20 +139,6 @@ function EditableDetailRow({
       <ChevronRight className="size-3.5 shrink-0 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
     </button>
   );
-}
-
-function getVariantCountLabel(count: number) {
-  if (count === 1) return "wariant";
-
-  if (
-    count % 10 >= 2 &&
-    count % 10 <= 4 &&
-    !(count % 100 >= 12 && count % 100 <= 14)
-  ) {
-    return "warianty";
-  }
-
-  return "wariantów";
 }
 
 function formatDate(value?: string | null) {
@@ -290,7 +289,47 @@ export function ArticlePage() {
   const { articleId } = useParams();
   const navigate = useNavigate();
 
+  const { data: myLabels = [], isLoading: isMyLabelsLoading } =
+    useFindMyLabelsQuery();
+
+  const { data: myArticleLabel, isLoading: isMyArticleLabelLoading } =
+    useFindUserArticleLabelByArticleIdQuery(articleId!);
+
+  const { setUserArticleLabel } = useSetUserArticleLabel();
+
   const [isChangeRequestNoteOpen, setIsChangeRequestNoteOpen] = useState(false);
+  const [isFavoritePopoverOpen, setIsFavoritePopoverOpen] = useState(false);
+
+  // Aktualnie przypisana etykieta pochodzi bezpośrednio z API.
+  const assignedLabel = myArticleLabel?.label ?? null;
+  const isFavorite = Boolean(assignedLabel);
+
+  const handleGoBack = () => {
+    if (window.history.length > 1) {
+      navigate(-1);
+      return;
+    }
+
+    navigate("/articles");
+  };
+
+  const handleFavoritePopoverChange = (open: boolean) => {
+    setIsFavoritePopoverOpen(open);
+  };
+
+  const handleSelectFavoriteLabel = (labelId: string) => {
+    if (!articleId || assignedLabel?.id === labelId) {
+      setIsFavoritePopoverOpen(false);
+      return;
+    }
+
+    setUserArticleLabel({
+      articleId,
+      labelId,
+    });
+
+    setIsFavoritePopoverOpen(false);
+  };
 
   const responseVariantModal = useArticleResponseVariantModal();
   const articleModal = useArticleModal();
@@ -350,42 +389,135 @@ export function ArticlePage() {
     <main className="min-h-screen text-foreground">
       <div className="mx-auto w-full max-w-[1480px]">
         {/* Nagłówek strony */}
-        <header className="flex flex-col gap-4 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <div className="inline-flex min-w-0 items-center gap-1.5 rounded-md border border-border/70 bg-muted/30 px-2 py-1">
-              <Package className="size-3.5 shrink-0 text-muted-foreground" />
-              <span className="truncate text-xs font-medium text-foreground">
-                {data?.product?.name ?? "Nie przypisano produktu"}
-              </span>
-            </div>
+        <header className="flex items-center justify-between border-b border-border pb-4">
+          <button
+            type="button"
+            onClick={handleGoBack}
+            className="
+              inline-flex items-center gap-2
+              text-sm font-medium text-muted-foreground
+              transition-colors hover:text-foreground
+            "
+          >
+            <ArrowLeft className="size-4" strokeWidth={1.8} />
+            Wróć do listy
+          </button>
 
-            <div className="inline-flex min-w-0 items-center gap-1.5 rounded-md border border-border/70 bg-muted/30 px-2 py-1">
-              <Tags className="size-3.5 shrink-0 text-muted-foreground" />
-              <span className="truncate text-xs font-medium text-foreground">
-                {data?.category?.name ?? "Nie przypisano kategorii"}
-              </span>
-            </div>
+          <Popover
+            open={isFavoritePopoverOpen}
+            onOpenChange={handleFavoritePopoverChange}
+          >
+            <PopoverTrigger asChild>
+              <Button
+                type="button"
+                variant={isFavorite ? "secondary" : "outline"}
+                size="sm"
+                className="h-8 shrink-0 gap-2"
+                disabled={isMyArticleLabelLoading}
+              >
+                <Star
+                  className={`size-3.5 ${
+                    isFavorite ? "fill-current text-amber-500" : ""
+                  }`}
+                />
 
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-medium ${reviewConfig.buttonClassName}`}
+                {isMyArticleLabelLoading
+                  ? "Ładowanie..."
+                  : isFavorite
+                    ? "Oznaczono"
+                    : "Dodaj oznaczenie"}
+
+                {assignedLabel && (
+                  <span
+                    className={`size-2 shrink-0 rounded-full ${
+                      getUserLabelColor(assignedLabel.color).previewClassName
+                    }`}
+                  />
+                )}
+              </Button>
+            </PopoverTrigger>
+
+            <PopoverContent
+              align="end"
+              sideOffset={8}
+              className="w-72 rounded-xl p-2"
             >
-              <span
-                className={`size-1.5 rounded-full ${reviewConfig.indicatorClassName}`}
-              />
-              {reviewConfig.label}
-            </span>
-          </div>
+              <div className="px-2 py-2">
+                <p className="text-sm font-semibold text-foreground">
+                  {isFavorite ? "Oznaczenie artykułu" : "Oznacz artykuł"}
+                </p>
 
-          <div className="flex shrink-0 items-center">
-            <Button
-              onClick={() => articleModal.openSubmitForReview()}
-              variant="outline"
-              size="sm"
-            >
-              <Clock3 />
-              <span>Prześlij do weryfikacji</span>
-            </Button>
-          </div>
+                <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                  Wybierz etykietę, aby łatwiej znaleźć ten artykuł. Zmiany są
+                  stosowane od razu.
+                </p>
+              </div>
+
+              <div className="mt-1 space-y-0.5">
+                {isMyLabelsLoading && (
+                  <p className="px-2.5 py-3 text-xs text-muted-foreground">
+                    Ładowanie etykiet...
+                  </p>
+                )}
+
+                {!isMyLabelsLoading && myLabels.length > 0 && (
+                  <>
+                    {myLabels.map((label) => {
+                      const isSelected = assignedLabel?.id === label.id;
+
+                      return (
+                        <button
+                          key={label.id}
+                          type="button"
+                          onClick={() => handleSelectFavoriteLabel(label.id)}
+                          disabled={isSelected}
+                          className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors hover:bg-muted/70 disabled:cursor-default disabled:opacity-100"
+                        >
+                          <span
+                            className={`size-2.5 shrink-0 rounded-full ${
+                              getUserLabelColor(label.color).previewClassName
+                            }`}
+                          />
+
+                          <span className="min-w-0 flex-1 truncate text-foreground">
+                            {label.name}
+                          </span>
+
+                          {isSelected && (
+                            <Check className="size-4 shrink-0 text-primary" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </>
+                )}
+
+                {!isMyLabelsLoading && myLabels.length === 0 && (
+                  <p className="px-2.5 py-3 text-xs leading-5 text-muted-foreground">
+                    Nie masz jeszcze żadnych etykiet. Możesz nimi zarządzać w
+                    ustawieniach.
+                  </p>
+                )}
+              </div>
+
+              {assignedLabel && (
+                <>
+                  <div className="my-2 border-t border-border/70" />
+
+                  <div className="flex items-center gap-2 px-2.5 py-2">
+                    <span
+                      className={`size-2.5 shrink-0 rounded-full ${
+                        getUserLabelColor(assignedLabel.color).previewClassName
+                      }`}
+                    />
+                    <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+                      Aktualnie: {assignedLabel.name}
+                    </span>
+                  </div>
+                </>
+              )}
+            </PopoverContent>
+          </Popover>
         </header>
 
         {/* Tytuł i akcje artykułu */}
@@ -393,15 +525,26 @@ export function ArticlePage() {
           <div className="min-w-0 space-y-4">
             {/* Panel tytułu */}
             <div className="min-w-0 rounded-xl border border-border bg-card p-5 sm:p-6">
-              <div className="mb-4 flex items-center gap-2 text-[11px] text-muted-foreground">
-                <FileText className="size-3.5 shrink-0" />
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-2 text-[11px] text-muted-foreground">
+                  <FileText className="size-3.5 shrink-0" />
 
-                <span className="font-medium">Artykuł</span>
+                  <span className="font-medium">Artykuł</span>
 
-                <span className="text-border">/</span>
+                  <span className="text-border">/</span>
 
-                <span className="font-mono tracking-wide text-foreground/70">
-                  {articleId}
+                  <span className="truncate font-mono tracking-wide text-foreground/70">
+                    {articleId}
+                  </span>
+                </div>
+
+                <span
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-medium ${reviewConfig.buttonClassName}`}
+                >
+                  <span
+                    className={`size-1.5 rounded-full ${reviewConfig.indicatorClassName}`}
+                  />
+                  {reviewConfig.label}
                 </span>
               </div>
 
@@ -418,9 +561,24 @@ export function ArticlePage() {
                 {data?.title ?? "Artykuł"}
               </h1>
 
-              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border/70 pt-4 text-xs text-muted-foreground">
-                <span>
-                  Zweryfikowano :{" "}
+              {/* Metadane artykułu */}
+              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border/70 pt-4 text-xs">
+                <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                  <Package className="size-3.5 shrink-0" />
+                  <span className="font-medium text-foreground/80">
+                    {data?.product?.name ?? "Nie przypisano produktu"}
+                  </span>
+                </span>
+
+                <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                  <Tags className="size-3.5 shrink-0" />
+                  <span className="font-medium text-foreground/80">
+                    {data?.category?.name ?? "Nie przypisano kategorii"}
+                  </span>
+                </span>
+
+                <span className="text-muted-foreground">
+                  Zweryfikowano:{" "}
                   <span className="font-medium text-foreground/80">
                     {formatDate(data?.lastVerifiedAt)}
                   </span>
@@ -433,22 +591,11 @@ export function ArticlePage() {
                   /
                 </span>
 
-                <span>
-                  Autor:{" "}
-                  <span className="font-medium text-foreground/80">
+                <span className="ml-auto inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                  Autor:
+                  <span className="font-medium text-[11px] text-foreground/80">
                     {authorName}
                   </span>
-                </span>
-
-                <span
-                  className="hidden text-border sm:inline"
-                  aria-hidden="true"
-                >
-                  /
-                </span>
-
-                <span>
-                  {variants.length} {getVariantCountLabel(variants.length)}
                 </span>
               </div>
             </div>
@@ -472,54 +619,57 @@ export function ArticlePage() {
                 )}
               </div>
 
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="size-8 shrink-0 text-muted-foreground"
-                    aria-label="Opcje tagów artykułu"
+              <div className="flex shrink-0 items-center gap-1">
+                {/* Menu tagów */}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="size-8 shrink-0 text-muted-foreground"
+                      aria-label="Opcje tagów artykułu"
+                    >
+                      <MoreHorizontal className="size-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+
+                  <DropdownMenuContent
+                    align="end"
+                    sideOffset={8}
+                    className="w-52 rounded-2xl border-border/70 bg-popover p-1.5 shadow-xl"
                   >
-                    <MoreHorizontal className="size-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-
-                <DropdownMenuContent
-                  align="end"
-                  sideOffset={8}
-                  className="w-52 rounded-2xl border-border/70 bg-popover p-1.5 shadow-xl"
-                >
-                  <div className="px-3 py-2.5">
-                    <p className="text-xs font-semibold text-foreground">
-                      Zarządzanie tagami
-                    </p>
-                    <p className="mt-0.5 text-[11px] text-muted-foreground">
-                      Dostępne akcje
-                    </p>
-                  </div>
-
-                  <DropdownMenuSeparator className="bg-border/60" />
-
-                  <DropdownMenuItem
-                    onClick={() => console.info("Otwórz modal edycji: tags")}
-                    className="cursor-pointer rounded-xl px-2.5 py-2.5"
-                  >
-                    <div className="mr-2.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted">
-                      <Pencil className="size-4 text-muted-foreground" />
-                    </div>
-
-                    <div>
-                      <p className="text-sm font-medium text-foreground">
-                        Edytuj tagi
+                    <div className="px-3 py-2.5">
+                      <p className="text-xs font-semibold text-foreground">
+                        Zarządzanie tagami
                       </p>
-                      <p className="text-[11px] text-muted-foreground">
-                        Dodaj lub usuń przypisane tagi
+                      <p className="mt-0.5 text-[11px] text-muted-foreground">
+                        Dostępne akcje
                       </p>
                     </div>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+
+                    <DropdownMenuSeparator className="bg-border/60" />
+
+                    <DropdownMenuItem
+                      onClick={() => console.info("Otwórz modal edycji: tags")}
+                      className="cursor-pointer rounded-xl px-2.5 py-2.5"
+                    >
+                      <div className="mr-2.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted">
+                        <Pencil className="size-4 text-muted-foreground" />
+                      </div>
+
+                      <div>
+                        <p className="text-sm font-medium text-foreground">
+                          Edytuj tagi
+                        </p>
+                        <p className="text-[11px] text-muted-foreground">
+                          Dodaj lub usuń przypisane tagi
+                        </p>
+                      </div>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
             </div>
           </div>
 
@@ -633,10 +783,6 @@ export function ArticlePage() {
                     Gotowe odpowiedzi do wykorzystania w zgłoszeniach
                   </p>
                 </div>
-
-                <span className="shrink-0 rounded-md bg-muted/60 px-2 py-1 font-mono text-[11px] text-muted-foreground">
-                  {variants.length} {getVariantCountLabel(variants.length)}
-                </span>
               </div>
 
               <div className="mt-5 overflow-hidden rounded-md border border-border bg-background">
@@ -682,6 +828,16 @@ export function ArticlePage() {
             <section className="rounded-xl border border-border bg-card p-5">
               {/* Status weryfikacji */}
               <section className="border-b border-border pb-4">
+                <Button
+                  onClick={() => articleModal.openSubmitForReview()}
+                  variant="outline"
+                  size="sm"
+                  className="mb-4 w-full justify-center"
+                >
+                  <Clock3 />
+                  Prześlij do weryfikacji
+                </Button>
+
                 <p className="text-xs font-semibold text-muted-foreground">
                   Status weryfikacji
                 </p>

@@ -11,7 +11,9 @@ export const UsersLayout = () => {
 
   return (
     <PageContainer variant="full">
-      <UsersPage openAdd={openAdd} />
+      <div className="px-4  lg:px-6">
+        <UsersPage openAdd={openAdd} />
+      </div>
     </PageContainer>
   );
 };

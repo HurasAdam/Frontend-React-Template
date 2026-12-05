@@ -10,6 +10,8 @@ import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
+  SidebarGroup,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -19,7 +21,6 @@ import {
 
 import {
   AudioLinesIcon,
-  BookOpen,
   BookSearch,
   CalendarClock,
   ChartNoAxesCombined,
@@ -27,8 +28,8 @@ import {
   FilePlus,
   Heart,
   House,
-  LandPlot,
   Layers2,
+  Library,
   Link,
   MailQuestionMark,
   Network,
@@ -43,17 +44,13 @@ import {
   Smile,
   TerminalIcon,
 } from "lucide-react";
+
 import type { AuthUserData } from "../../../services/auth/auth.types";
 import { NavReview } from "./nav-review";
 
 // --- DATA ---
-const data = {
-  user: {
-    name: "shadcn",
-    email: "m@example.com",
-    avatar: "/avatars/shadcn.jpg",
-  },
 
+const data = {
   teams: [
     { name: "Baza wiedzy", logo: <Origami />, plan: "Librus" },
     { name: "Acme Corp.", logo: <AudioLinesIcon />, plan: "Startup" },
@@ -74,7 +71,7 @@ const data = {
       url: "/register-activity",
       icon: <NotepadText />,
     },
-    { title: "FAQ", url: "/faq", icon: <BookOpen /> },
+    { title: "Sekcje FAQ", url: "/faqs", icon: <Library /> },
     { title: "Statystyki", url: "/stats", icon: <ChartNoAxesCombined /> },
     { title: "Narzędzia sieciowe", url: "/network-tools", icon: <Network /> },
     { title: "Szkoły projektowe", url: "/schools", icon: <School /> },
@@ -100,7 +97,6 @@ const data = {
     { name: "Ulubione artykuły", url: "#", icon: <Heart /> },
     { name: "Kolekcje", url: "#", icon: <Layers2 /> },
     { name: "Wpisy", url: "#", icon: <Newspaper /> },
-    { name: "Etykiety", url: "#", icon: <LandPlot /> },
   ],
 
   others: [
@@ -121,49 +117,63 @@ export function AppSidebar({ user, ...props }: IProps) {
       className="overflow-hidden border-r bg-sidebar/80 backdrop-blur"
       {...props}
     >
-      {/* SIDEBAR CONTENT */}
-      <Sidebar collapsible="none" className="flex-1">
-        {/* HEADER */}
-        <SidebarHeader className="px-4 py-3">
-          <TeamSwitcher teams={data.teams} />
-        </SidebarHeader>
+      {/* HEADER */}
+      <SidebarHeader className="px-2 py-3">
+        <TeamSwitcher teams={data.teams} />
+      </SidebarHeader>
 
-        {/* CONTENT */}
-        <SidebarContent className="px-2 py-3 space-y-6">
-          {/* QUICK ACTIONS */}
-          <div className="space-y-1">
-            <p className="px-3 text-xs text-muted-foreground">Szybkie akcje</p>
+      {/* CONTENT */}
+      <SidebarContent className="px-2.5 py-4 space-y-5">
+        {/* QUICK ACTIONS */}
+        <SidebarGroup className="p-0">
+          <SidebarGroupLabel className="group-data-[collapsible=icon]:hidden">
+            Szybkie akcje
+          </SidebarGroupLabel>
 
-            <SidebarMenu>
-              {data.actions.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild className="h-9">
-                    <RouterLink
-                      to={item.url}
-                      className="flex items-center gap-2"
-                    >
-                      {item.icon}
-                      <span>{item.title}</span>
-                    </RouterLink>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </div>
+          <SidebarMenu className="gap-1">
+            {data.actions.map((item) => (
+              <SidebarMenuItem key={item.title}>
+                <SidebarMenuButton
+                  asChild
+                  tooltip={item.title}
+                  className="
+    h-[38px]
+    px-3
+    gap-2.5
+    rounded-lg
+    group-data-[collapsible=icon]:size-10
+    group-data-[collapsible=icon]:p-0
+  "
+                >
+                  <RouterLink to={item.url}>
+                    {item.icon}
+                    <span>{item.title}</span>
+                  </RouterLink>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarGroup>
 
-          <NavMain items={data.navMain} />
-          <NavProjects projects={data.projects} />
-          <NavReview items={data.review} />
-          <NavOthers others={data.others} />
-        </SidebarContent>
+        {/* MAIN NAVIGATION */}
+        <NavMain items={data.navMain} />
 
-        {/* FOOTER */}
-        <SidebarFooter className="p-2 border-t">
-          <NavUser user={user} />
-        </SidebarFooter>
+        {/* PROJECTS */}
+        <NavProjects projects={data.projects} />
 
-        <SidebarRail />
-      </Sidebar>
+        {/* REVIEW */}
+        <NavReview items={data.review} />
+
+        {/* OTHERS */}
+        <NavOthers others={data.others} />
+      </SidebarContent>
+
+      {/* FOOTER */}
+      <SidebarFooter className="border-t p-2">
+        <NavUser user={user} />
+      </SidebarFooter>
+
+      <SidebarRail />
     </Sidebar>
   );
 }

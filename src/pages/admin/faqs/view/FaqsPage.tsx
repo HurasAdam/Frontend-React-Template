@@ -1,228 +1,355 @@
-import {
-  CheckCircle2,
-  Clock3,
-  Plus,
-  ScrollText,
-  Search,
-  ShieldCheck,
-} from "lucide-react";
+/**
+ * @copyright 2026 Adam Huras
+ * @license Apache-2.0
+ */
 
+import {
+  Eye,
+  EyeOff,
+  MoreHorizontal,
+  Plus,
+  Search,
+  Settings2,
+  Trash2,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
-type IFaq = {
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
+import { faqIconMap } from "../../../../constants/faq-icos";
+import { useFindFaqsQuery } from "../../../../hooks/faqs/queries/use-faqs-queries";
+import { EditFaqModalsSection } from "../../faq/components/EditFaqModalsSection";
+import { useEditFaqModal } from "../../faq/hooks/useEditFaqModal";
+import FaqModalsSection from "../components/FaqModalsSection";
+import { useFaqModal } from "../hooks/useAddFaqModal";
+
+type FaqStatus = "PUBLIC" | "UNPUBLIC";
+
+interface IFaq {
   id: string;
   title: string;
-  description: string;
-  labelColor: string;
-  isDefault: boolean;
+  status: FaqStatus;
   iconKey: string;
-  status: "draft" | "approved";
+  questionsCount: number;
+}
+
+type FaqFilter = "ALL" | FaqStatus;
+
+const getFaqIcon = (iconKey: string) =>
+  faqIconMap[iconKey] ?? faqIconMap.CircleHelp ?? Search;
+
+const getQuestionsLabel = (count: number) => {
+  if (count === 1) return "pytanie";
+  if (count >= 2 && count <= 4) return "pytania";
+  return "pytań";
 };
 
-const mockedFaqs: IFaq[] = [
-  {
-    id: "1",
-    title: "Zwroty i reklamacje",
-    description: "Proces zwrotów produktów oraz obsługa reklamacji klientów.",
-    labelColor: "#6366f1",
-    isDefault: true,
-    iconKey: "ScrollText",
-    status: "approved",
-  },
-
-  {
-    id: "2",
-    title: "Płatności",
-    description: "Dostępne metody płatności, faktury oraz statusy transakcji.",
-    labelColor: "#10b981",
-    isDefault: false,
-    iconKey: "ShieldCheck",
-    status: "approved",
-  },
-
-  {
-    id: "3",
-    title: "Dostawa",
-    description: "Informacje dotyczące wysyłki oraz czasu realizacji zamówień.",
-    labelColor: "#f59e0b",
-    isDefault: false,
-    iconKey: "Clock3",
-    status: "draft",
-  },
+const filters: { label: string; value: FaqFilter }[] = [
+  { label: "Wszystkie", value: "ALL" },
+  { label: "Opublikowane", value: "PUBLIC" },
+  { label: "Nieopublikowane", value: "UNPUBLIC" },
 ];
 
-const iconMap = {
-  ScrollText,
-  ShieldCheck,
-  Clock3,
-};
+export const FaqsPage = () => {
+  const { data: faqsData = [], isLoading } = useFindFaqsQuery();
 
-type Props = {
-  openAdd: () => void;
-};
+  const [selectedFaq, setSelectedFaq] = useState();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeFilter, setActiveFilter] = useState<FaqFilter>("ALL");
 
-export const FaqsPage = ({ openAdd }: Props) => {
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<
-    "all" | "approved" | "draft"
-  >("all");
+  const faqModal = useFaqModal();
+  const editFaqModal = useEditFaqModal();
+
+  const data: IFaq[] = faqsData;
 
   const filteredFaqs = useMemo(() => {
-    return mockedFaqs.filter((faq) => {
-      const matchesSearch = faq.title
-        .toLowerCase()
-        .includes(search.toLowerCase());
+    const normalizedQuery = searchQuery.trim().toLowerCase();
 
-      const matchesStatus =
-        statusFilter === "all" ? true : faq.status === statusFilter;
+    return data.filter((faq) => {
+      const matchesFilter =
+        activeFilter === "ALL" || faq.status === activeFilter;
 
-      return matchesSearch && matchesStatus;
+      const matchesSearch =
+        !normalizedQuery || faq.title.toLowerCase().includes(normalizedQuery);
+
+      return matchesFilter && matchesSearch;
     });
-  }, [search, statusFilter]);
+  }, [data, searchQuery, activeFilter]);
+
+  const hasActiveFilters =
+    searchQuery.trim().length > 0 || activeFilter !== "ALL";
+
+  const clearFilters = () => {
+    setSearchQuery("");
+    setActiveFilter("ALL");
+  };
+
+  const openDelete = (faq) => {
+    setSelectedFaq(faq);
+    editFaqModal.openDelete();
+  };
+
+  const closeModal = () => {
+    setSelectedFaq(null);
+    editFaqModal.close();
+  };
+
+  const openToggleStatus = (faq) => {
+    setSelectedFaq(faq);
+    editFaqModal.openStatus();
+  };
 
   return (
-    <div className="space-y-6">
-      {/* HEADER */}
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">FAQ</h1>
+    <div className="mx-auto w-full space-y-8">
+      <FaqModalsSection
+        isOpen={faqModal.isOpen}
+        onClose={faqModal.close}
+        type={faqModal.type}
+      />
 
-          <p className="mt-1 text-sm text-muted-foreground">
-            Zarządzaj sekcjami FAQ i artykułami pomocy.
+      <EditFaqModalsSection
+        faq={selectedFaq}
+        onClose={closeModal}
+        type={editFaqModal.type}
+      />
+
+      {/* Header */}
+
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div className="space-y-1.5">
+          <h1 className="text-2xl font-semibold tracking-tight">Sekcje FAQ</h1>
+
+          <p className="text-sm text-muted-foreground">
+            Zarządzaj sekcjami i ich zawartością.
           </p>
         </div>
 
-        <button
-          onClick={openAdd}
-          className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:opacity-90"
+        <Button
+          onClick={faqModal.openAddFaq}
+          className="h-9 gap-2 rounded-lg px-3.5"
         >
-          <Plus size={16} />
+          <Plus className="size-4" />
           Dodaj FAQ
-        </button>
+        </Button>
       </div>
 
-      {/* TOOLBAR */}
-      <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
-        {/* SEARCH */}
-        <div className="relative w-full max-w-md">
-          <Search
-            size={16}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-          />
+      {/* Filters */}
 
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Szukaj FAQ..."
-            className="h-10 w-full rounded-xl border bg-background pl-9 pr-3 text-sm outline-none transition focus:ring-2 focus:ring-primary/20"
-          />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex w-fit flex-wrap items-center gap-0.5 rounded-lg border border-border/60 bg-muted/30 p-1">
+          {filters.map((filter) => (
+            <button
+              key={filter.value}
+              type="button"
+              onClick={() => setActiveFilter(filter.value)}
+              className={cn(
+                "rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
+                activeFilter === filter.value
+                  ? "bg-background text-foreground shadow-sm ring-1 ring-border/60"
+                  : "text-muted-foreground hover:bg-background/60 hover:text-foreground",
+              )}
+            >
+              {filter.label}
+            </button>
+          ))}
         </div>
 
-        {/* FILTERS */}
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setStatusFilter("all")}
-            className={`rounded-lg px-3 py-2 text-sm transition ${
-              statusFilter === "all"
-                ? "border bg-background font-medium"
-                : "border border-transparent text-muted-foreground hover:border-border hover:bg-background"
-            }`}
-          >
-            Wszystkie
-          </button>
+        <div className="relative w-full sm:max-w-[280px]">
+          <Search className="absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground/70" />
 
-          <button
-            onClick={() => setStatusFilter("approved")}
-            className={`rounded-lg px-3 py-2 text-sm transition ${
-              statusFilter === "approved"
-                ? "border bg-background font-medium"
-                : "border border-transparent text-muted-foreground hover:border-border hover:bg-background"
-            }`}
-          >
-            Opublikowane
-          </button>
-
-          <button
-            onClick={() => setStatusFilter("draft")}
-            className={`rounded-lg px-3 py-2 text-sm transition ${
-              statusFilter === "draft"
-                ? "border bg-background font-medium"
-                : "border border-transparent text-muted-foreground hover:border-border hover:bg-background"
-            }`}
-          >
-            Robocze
-          </button>
+          <Input
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+            placeholder="Szukaj sekcji FAQ..."
+            className="h-9 rounded-lg border-border/60 bg-background pl-9 text-xs shadow-none placeholder:text-muted-foreground/60 focus-visible:ring-1"
+          />
         </div>
       </div>
 
-      {/* LISTA */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {filteredFaqs.map((faq) => {
-          const Icon =
-            iconMap[faq.iconKey as keyof typeof iconMap] || ScrollText;
+      {/* Loading */}
 
-          return (
-            <Link key={faq.id} to={`/admin/faqs/${faq.id}`}>
-              <div className="rounded-2xl border bg-card p-5 transition hover:border-primary/30 hover:shadow-sm">
-                <div className="flex items-start justify-between gap-4">
-                  {/* LEFT SIDE */}
-                  <div className="flex min-w-0 items-start gap-4">
-                    <div
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
-                      style={{
-                        backgroundColor: `${faq.labelColor}15`,
-                        color: faq.labelColor,
-                      }}
-                    >
-                      <Icon size={20} />
+      {isLoading ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, index) => (
+            <div
+              key={index}
+              className="h-[210px] animate-pulse rounded-2xl border border-border/60 bg-muted/20"
+            />
+          ))}
+        </div>
+      ) : filteredFaqs.length > 0 ? (
+        /* FAQ cards */
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {filteredFaqs.map((faq) => {
+            const Icon = getFaqIcon(faq.iconKey);
+            const isPublic = faq.status === "PUBLIC";
+
+            return (
+              <article
+                key={faq.id}
+                className="group relative flex min-h-[210px] flex-col overflow-hidden rounded-2xl border border-border/70 bg-card p-5 transition-all duration-300 hover:border-border hover:shadow-[0_8px_30px_-16px_rgba(0,0,0,0.22)] dark:hover:shadow-[0_8px_30px_-16px_rgba(0,0,0,0.6)]"
+              >
+                {/* Clickable card area */}
+
+                <Link
+                  to={`/admin/faqs/${faq.id}/settings`}
+                  className="absolute inset-0 z-0 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                  aria-label={`Otwórz sekcję FAQ: ${faq.title}`}
+                />
+
+                {/* Card header */}
+
+                <div className="relative z-10 flex items-center justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <div className="flex size-10 items-center justify-center rounded-xl bg-muted/70 text-foreground/80 transition-colors group-hover:bg-muted">
+                      <Icon className="size-[18px]" strokeWidth={1.7} />
                     </div>
 
-                    {/* CONTENT */}
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-sm font-semibold">{faq.title}</h3>
-
-                        {faq.isDefault && (
-                          <span className="rounded-md border px-2 py-0.5 text-[11px] font-medium">
-                            Domyślne
-                          </span>
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className={cn(
+                          "size-1.5 rounded-full",
+                          isPublic ? "bg-emerald-500" : "bg-amber-500",
                         )}
-                      </div>
+                      />
 
-                      <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">
-                        {faq.description}
-                      </p>
+                      <span className="text-[11px] font-medium text-muted-foreground">
+                        {isPublic ? "Opublikowane" : "Nieopublikowane"}
+                      </span>
                     </div>
                   </div>
 
-                  {/* STATUS */}
-                  <div className="shrink-0">
-                    {faq.status === "approved" ? (
-                      <div className="flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-1 text-xs font-medium text-emerald-500">
-                        <CheckCircle2 size={13} />
-                        Opublikowane
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-1 rounded-md bg-orange-500/10 px-2 py-1 text-xs font-medium text-orange-500">
-                        <Clock3 size={13} />
-                        Robocze
-                      </div>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="relative z-20 size-8 rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                        aria-label={`Więcej opcji dla FAQ: ${faq.title}`}
+                      >
+                        <MoreHorizontal className="size-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+
+                    <DropdownMenuContent
+                      align="end"
+                      sideOffset={6}
+                      className="w-48 rounded-xl border-border/70 p-1.5"
+                    >
+                      <DropdownMenuItem
+                        onClick={() => openToggleStatus(faq)}
+                        className="cursor-pointer gap-2.5 rounded-lg px-2.5 py-2 text-xs"
+                      >
+                        {isPublic ? (
+                          <EyeOff className="size-3.5 text-muted-foreground" />
+                        ) : (
+                          <Eye className="size-3.5 text-muted-foreground" />
+                        )}
+
+                        {isPublic ? "Ukryj FAQ" : "Opublikuj FAQ"}
+                      </DropdownMenuItem>
+
+                      <DropdownMenuSeparator className="my-1" />
+
+                      <DropdownMenuItem
+                        onClick={() => openDelete(faq)}
+                        className="cursor-pointer gap-2.5 rounded-lg px-2.5 py-2 text-xs text-destructive focus:bg-destructive/10 focus:text-destructive"
+                      >
+                        <Trash2 className="size-3.5" />
+                        Usuń FAQ
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+
+                {/* Card content */}
+
+                <div className="relative z-10 mt-7 min-w-0 pointer-events-none">
+                  <h3 className="truncate text-[17px] font-semibold tracking-[-0.035em] text-foreground">
+                    {faq.title}
+                  </h3>
+
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Sekcja bazy wiedzy
+                  </p>
+                </div>
+
+                {/* Card footer */}
+
+                <div className="relative z-10 mt-auto flex items-end justify-between border-t border-border/60 pt-4">
+                  <div className="pointer-events-none space-y-1">
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-2xl font-semibold leading-none tracking-tight tabular-nums">
+                        {faq.questionsCount}
+                      </span>
+
+                      <span className="text-xs text-muted-foreground">
+                        {getQuestionsLabel(faq.questionsCount)}
+                      </span>
+                    </div>
+
+                    {faq.questionsCount === 0 && (
+                      <p className="text-[11px] text-amber-600 dark:text-amber-500">
+                        Dodaj pierwsze pytanie
+                      </p>
                     )}
                   </div>
-                </div>
-              </div>
-            </Link>
-          );
-        })}
-      </div>
 
-      {/* EMPTY STATE*/}
-      {filteredFaqs.length === 0 && (
-        <div className="rounded-2xl border border-dashed py-14 text-center">
-          <p className="text-sm text-muted-foreground">
-            Nie znaleziono żadnych FAQ
+                  <Button
+                    asChild
+                    variant="outline"
+                    size="sm"
+                    className="relative z-20 h-8 gap-2 rounded-lg border-border/70 bg-background px-3 text-xs font-medium shadow-none transition-colors hover:bg-muted"
+                  >
+                    <Link to={`/admin/faqs/${faq.id}/questions`}>
+                      <Settings2 className="size-3.5" />
+                      Konfiguruj
+                    </Link>
+                  </Button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+        /* Empty state */
+
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border/70 px-4 py-16 text-center">
+          <div className="flex size-11 items-center justify-center rounded-xl border border-border/60 bg-muted/30">
+            <Search className="size-[18px] text-muted-foreground" />
+          </div>
+
+          <h3 className="mt-4 text-sm font-semibold tracking-tight">
+            Nie znaleziono sekcji FAQ
+          </h3>
+
+          <p className="mt-1 max-w-sm text-xs leading-relaxed text-muted-foreground">
+            {hasActiveFilters
+              ? "Spróbuj zmienić wyszukiwaną frazę lub wybrany filtr."
+              : "Nie dodano jeszcze żadnej sekcji FAQ."}
           </p>
+
+          {hasActiveFilters && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={clearFilters}
+              className="mt-4 h-8 rounded-lg text-xs"
+            >
+              Wyczyść filtry
+            </Button>
+          )}
         </div>
       )}
     </div>
