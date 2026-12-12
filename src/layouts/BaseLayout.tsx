@@ -19,13 +19,7 @@ export const BaseLayout = () => {
 
   return (
     <div className="h-screen w-full">
-      <SidebarProvider
-        style={
-          {
-            "--sidebar-width": "290px",
-          } as React.CSSProperties
-        }
-      >
+      <SidebarProvider>
         <AppSidebar user={authData} />
 
         <SidebarInset>

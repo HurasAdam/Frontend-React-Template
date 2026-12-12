@@ -11,8 +11,8 @@ export const UsefulLinksLayout = () => {
   const categoryModal = useUsefullLinkCategoryModal();
 
   return (
-    <PageContainer variant="wide">
-      <div className="px-4 py-6 lg:px-8 lg:py-8">
+    <PageContainer variant="extraWide">
+      <div className="px-4 py-6 lg:px-8 lg:py-6">
         <UsefullLinksPage
           openAddLink={linkModal.openAdd}
           openLinkInfo={linkModal.openInfo}

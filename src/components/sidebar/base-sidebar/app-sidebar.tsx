@@ -11,7 +11,6 @@ import {
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -26,9 +25,8 @@ import {
   ChartNoAxesCombined,
   CircleQuestionMark,
   FilePlus,
-  Heart,
-  House,
   Layers2,
+  LayoutDashboard,
   Library,
   Link,
   MailQuestionMark,
@@ -37,8 +35,6 @@ import {
   NotebookTabs,
   NotepadText,
   Origami,
-  PieChartIcon,
-  Plus,
   School,
   Settings,
   Smile,
@@ -58,12 +54,12 @@ const data = {
   ],
 
   actions: [
-    { title: "Nowy artykuł", url: "/articles/new", icon: <Plus /> },
-    { title: "Odnotuj temat", url: "/categories/new", icon: <Layers2 /> },
+    // { title: "Nowy artykuł", url: "/articles/new", icon: <Plus /> },
+    // { title: "Odnotuj temat", url: "/categories/new", icon: <Layers2 /> },
   ],
 
   navMain: [
-    { title: "Start", url: "/dashboard", icon: <House /> },
+    { title: "Tablica", url: "/dashboard", icon: <LayoutDashboard /> },
     { title: "Baza artykułów", url: "/articles", icon: <BookSearch /> },
     { title: "Przydatne linki", url: "/important-links", icon: <Link /> },
     {
@@ -77,7 +73,6 @@ const data = {
     { title: "Szkoły projektowe", url: "/schools", icon: <School /> },
     { title: "Działy i kontakty", url: "/departments", icon: <NotebookTabs /> },
     { title: "Zabawne wiad.", url: "/fun", icon: <Smile /> },
-    { title: "Oczekujące", url: "/pending", icon: <PieChartIcon /> },
   ],
 
   review: [
@@ -94,8 +89,7 @@ const data = {
   ],
 
   projects: [
-    { name: "Ulubione artykuły", url: "#", icon: <Heart /> },
-    { name: "Kolekcje", url: "#", icon: <Layers2 /> },
+    { name: "Kolekcje", url: "/my-workspaces", icon: <Layers2 /> },
     { name: "Wpisy", url: "#", icon: <Newspaper /> },
   ],
 
@@ -118,17 +112,17 @@ export function AppSidebar({ user, ...props }: IProps) {
       {...props}
     >
       {/* HEADER */}
-      <SidebarHeader className="px-2 py-3">
+      <SidebarHeader className="px-2 py-2">
         <TeamSwitcher teams={data.teams} />
       </SidebarHeader>
 
       {/* CONTENT */}
-      <SidebarContent className="px-2.5 py-4 space-y-5">
+      <SidebarContent className="px-0.5 py-4 space-y-3">
         {/* QUICK ACTIONS */}
-        <SidebarGroup className="p-0">
-          <SidebarGroupLabel className="group-data-[collapsible=icon]:hidden">
+        <SidebarGroup className="p-0.5  ">
+          {/* <SidebarGroupLabel className="group-data-[collapsible=icon]:hidden">
             Szybkie akcje
-          </SidebarGroupLabel>
+          </SidebarGroupLabel> */}
 
           <SidebarMenu className="gap-1">
             {data.actions.map((item) => (

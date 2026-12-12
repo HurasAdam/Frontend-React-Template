@@ -6,7 +6,6 @@
 import {
   Archive,
   ArrowLeft,
-  Bell,
   Check,
   CheckCircle2,
   ChevronRight,
@@ -14,6 +13,7 @@ import {
   EyeOff,
   FileCog,
   FileText,
+  Flag,
   Globe,
   History,
   MessageSquareText,
@@ -23,8 +23,8 @@ import {
   Pin,
   Plus,
   Sparkles,
-  Star,
   Tags,
+  Trash2,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -52,7 +52,7 @@ import {
 
 import { getUserLabelColor } from "../../../../constants/user-label-colors";
 import { useFindArticleQuery } from "../../../../hooks/articles/queries/use-articles.queries";
-
+import { useRemoveUserArticleLabel } from "../../../../hooks/user-article-labels/actions/removeUserArticleLabel";
 import { useSetUserArticleLabel } from "../../../../hooks/user-article-labels/actions/setLabel";
 import { useFindUserArticleLabelByArticleIdQuery } from "../../../../hooks/user-article-labels/queries/use-user-article-labels.queries";
 import { useFindMyLabelsQuery } from "../../../../hooks/user-labels/queries/use-user-labels.queries";
@@ -297,12 +297,12 @@ export function ArticlePage() {
 
   const { setUserArticleLabel } = useSetUserArticleLabel();
 
+  const { removeUserArticleLabel } = useRemoveUserArticleLabel();
+
   const [isChangeRequestNoteOpen, setIsChangeRequestNoteOpen] = useState(false);
   const [isFavoritePopoverOpen, setIsFavoritePopoverOpen] = useState(false);
 
-  // Aktualnie przypisana etykieta pochodzi bezpośrednio z API.
   const assignedLabel = myArticleLabel?.label ?? null;
-  const isFavorite = Boolean(assignedLabel);
 
   const handleGoBack = () => {
     if (window.history.length > 1) {
@@ -328,6 +328,14 @@ export function ArticlePage() {
       labelId,
     });
 
+    setIsFavoritePopoverOpen(false);
+  };
+
+  console.log("MY LABEL:", myArticleLabel);
+  const handleRemoveFavoriteLabel = () => {
+    if (!articleId || !assignedLabel) return;
+
+    removeUserArticleLabel(myArticleLabel.userArticleLabelId);
     setIsFavoritePopoverOpen(false);
   };
 
@@ -402,122 +410,6 @@ export function ArticlePage() {
             <ArrowLeft className="size-4" strokeWidth={1.8} />
             Wróć do listy
           </button>
-
-          <Popover
-            open={isFavoritePopoverOpen}
-            onOpenChange={handleFavoritePopoverChange}
-          >
-            <PopoverTrigger asChild>
-              <Button
-                type="button"
-                variant={isFavorite ? "secondary" : "outline"}
-                size="sm"
-                className="h-8 shrink-0 gap-2"
-                disabled={isMyArticleLabelLoading}
-              >
-                <Star
-                  className={`size-3.5 ${
-                    isFavorite ? "fill-current text-amber-500" : ""
-                  }`}
-                />
-
-                {isMyArticleLabelLoading
-                  ? "Ładowanie..."
-                  : isFavorite
-                    ? "Oznaczono"
-                    : "Dodaj oznaczenie"}
-
-                {assignedLabel && (
-                  <span
-                    className={`size-2 shrink-0 rounded-full ${
-                      getUserLabelColor(assignedLabel.color).previewClassName
-                    }`}
-                  />
-                )}
-              </Button>
-            </PopoverTrigger>
-
-            <PopoverContent
-              align="end"
-              sideOffset={8}
-              className="w-72 rounded-xl p-2"
-            >
-              <div className="px-2 py-2">
-                <p className="text-sm font-semibold text-foreground">
-                  {isFavorite ? "Oznaczenie artykułu" : "Oznacz artykuł"}
-                </p>
-
-                <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                  Wybierz etykietę, aby łatwiej znaleźć ten artykuł. Zmiany są
-                  stosowane od razu.
-                </p>
-              </div>
-
-              <div className="mt-1 space-y-0.5">
-                {isMyLabelsLoading && (
-                  <p className="px-2.5 py-3 text-xs text-muted-foreground">
-                    Ładowanie etykiet...
-                  </p>
-                )}
-
-                {!isMyLabelsLoading && myLabels.length > 0 && (
-                  <>
-                    {myLabels.map((label) => {
-                      const isSelected = assignedLabel?.id === label.id;
-
-                      return (
-                        <button
-                          key={label.id}
-                          type="button"
-                          onClick={() => handleSelectFavoriteLabel(label.id)}
-                          disabled={isSelected}
-                          className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors hover:bg-muted/70 disabled:cursor-default disabled:opacity-100"
-                        >
-                          <span
-                            className={`size-2.5 shrink-0 rounded-full ${
-                              getUserLabelColor(label.color).previewClassName
-                            }`}
-                          />
-
-                          <span className="min-w-0 flex-1 truncate text-foreground">
-                            {label.name}
-                          </span>
-
-                          {isSelected && (
-                            <Check className="size-4 shrink-0 text-primary" />
-                          )}
-                        </button>
-                      );
-                    })}
-                  </>
-                )}
-
-                {!isMyLabelsLoading && myLabels.length === 0 && (
-                  <p className="px-2.5 py-3 text-xs leading-5 text-muted-foreground">
-                    Nie masz jeszcze żadnych etykiet. Możesz nimi zarządzać w
-                    ustawieniach.
-                  </p>
-                )}
-              </div>
-
-              {assignedLabel && (
-                <>
-                  <div className="my-2 border-t border-border/70" />
-
-                  <div className="flex items-center gap-2 px-2.5 py-2">
-                    <span
-                      className={`size-2.5 shrink-0 rounded-full ${
-                        getUserLabelColor(assignedLabel.color).previewClassName
-                      }`}
-                    />
-                    <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
-                      Aktualnie: {assignedLabel.name}
-                    </span>
-                  </div>
-                </>
-              )}
-            </PopoverContent>
-          </Popover>
         </header>
 
         {/* Tytuł i akcje artykułu */}
@@ -620,7 +512,6 @@ export function ArticlePage() {
               </div>
 
               <div className="flex shrink-0 items-center gap-1">
-                {/* Menu tagów */}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button
@@ -826,17 +717,166 @@ export function ArticlePage() {
 
           <aside className="h-fit lg:sticky lg:top-6">
             <section className="rounded-xl border border-border bg-card p-5">
-              {/* Status weryfikacji */}
-              <section className="border-b border-border pb-4">
-                <Button
-                  onClick={() => articleModal.openSubmitForReview()}
-                  variant="outline"
-                  size="sm"
-                  className="mb-4 w-full justify-center"
+              {/* Moje oznaczenie */}
+              <div className="border-b border-border pb-4">
+                <div className="mb-3 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Flag className="size-3.5 text-muted-foreground" />
+                    <p className="text-xs font-semibold text-foreground">
+                      Moje oznaczenie
+                    </p>
+                  </div>
+
+                  <span className="text-[10px] text-muted-foreground">
+                    Osobiste
+                  </span>
+                </div>
+
+                <Popover
+                  open={isFavoritePopoverOpen}
+                  onOpenChange={handleFavoritePopoverChange}
                 >
-                  <Clock3 />
-                  Prześlij do weryfikacji
-                </Button>
+                  <PopoverTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={isMyArticleLabelLoading}
+                      className="h-11 w-full justify-between gap-3 px-3"
+                    >
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        <span className="flex size-7 shrink-0 items-center justify-center rounded-md border border-border/70 bg-muted/40">
+                          {assignedLabel ? (
+                            <Flag
+                              className={`size-3.5 ${
+                                getUserLabelColor(assignedLabel.color).className
+                              }`}
+                              strokeWidth={1.8}
+                            />
+                          ) : (
+                            <Tags
+                              className="size-3.5 text-muted-foreground"
+                              strokeWidth={1.7}
+                            />
+                          )}
+                        </span>
+
+                        <span className="min-w-0 truncate text-xs font-medium text-foreground">
+                          {isMyArticleLabelLoading
+                            ? "Ładowanie..."
+                            : (assignedLabel?.name ?? "Dodaj oznaczenie")}
+                        </span>
+                      </span>
+
+                      <ChevronRight className="size-3.5 shrink-0 rotate-90 text-muted-foreground" />
+                    </Button>
+                  </PopoverTrigger>
+
+                  <PopoverContent
+                    align="end"
+                    sideOffset={8}
+                    className="w-72 rounded-xl p-2.5"
+                  >
+                    <div className="px-2 py-1.5">
+                      <p className="text-sm font-semibold text-foreground">
+                        Moja etykieta
+                      </p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Wybierz etykietę z listy.
+                      </p>
+                    </div>
+
+                    <div className="mt-2 space-y-0.5">
+                      {isMyLabelsLoading && (
+                        <p className="px-2.5 py-3 text-xs text-muted-foreground">
+                          Ładowanie etykiet...
+                        </p>
+                      )}
+
+                      {!isMyLabelsLoading &&
+                        myLabels.length > 0 &&
+                        myLabels.map((label) => {
+                          const isSelected = assignedLabel?.id === label.id;
+
+                          return (
+                            <button
+                              key={label.id}
+                              type="button"
+                              onClick={() =>
+                                handleSelectFavoriteLabel(label.id)
+                              }
+                              disabled={isSelected}
+                              className="
+                                flex w-full items-center gap-2.5 rounded-lg
+                                px-2.5 py-2 text-left text-sm
+                                transition-colors hover:bg-muted/70
+                                disabled:cursor-default disabled:opacity-100
+                              "
+                            >
+                              <span
+                                className={`size-2.5 shrink-0 rounded-full ${
+                                  getUserLabelColor(label.color)
+                                    .previewClassName
+                                }`}
+                              />
+
+                              <span className="min-w-0 flex-1 truncate text-foreground">
+                                {label.name}
+                              </span>
+
+                              {isSelected && (
+                                <Check className="size-4 shrink-0 text-primary" />
+                              )}
+                            </button>
+                          );
+                        })}
+
+                      {!isMyLabelsLoading && myLabels.length === 0 && (
+                        <p className="px-2.5 py-3 text-xs leading-5 text-muted-foreground">
+                          Nie masz jeszcze żadnych etykiet. Możesz nimi
+                          zarządzać w ustawieniach.
+                        </p>
+                      )}
+                    </div>
+
+                    {assignedLabel && (
+                      <>
+                        <div className="my-0.5 border-t border-border/70" />
+
+                        <button
+                          type="button"
+                          onClick={handleRemoveFavoriteLabel}
+                          className="
+                            mt-1 flex w-full items-center gap-2 rounded-lg
+                            px-2.5 py-2 text-left text-xs font-medium
+                            text-muted-foreground transition-colors
+                            hover:bg-destructive/5 hover:text-destructive
+                            focus-visible:outline-none focus-visible:ring-2
+                            focus-visible:ring-ring
+                          "
+                        >
+                          <Trash2 className="size-3.5" />
+                          Usuń oznaczenie
+                        </button>
+                      </>
+                    )}
+                  </PopoverContent>
+                </Popover>
+              </div>
+
+              {/* Status weryfikacji */}
+              <section className="border-b border-border py-4">
+                {publicationStatus === "UNPUBLISHED" &&
+                  reviewStatus === "CHANGES_REQUESTED" && (
+                    <Button
+                      onClick={() => articleModal.openSubmitForReview()}
+                      variant="outline"
+                      size="sm"
+                      className="mb-4 w-full justify-center"
+                    >
+                      <Clock3 />
+                      Prześlij do weryfikacji
+                    </Button>
+                  )}
 
                 <p className="text-xs font-semibold text-muted-foreground">
                   Status weryfikacji
@@ -864,8 +904,8 @@ export function ArticlePage() {
                 </p>
               </section>
 
-              {/* Informacje o artykule */}
-              <div className="pt-1">
+              {/* Szczegóły artykułu */}
+              <div className="pt-4">
                 <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground/80">
                   Szczegóły artykułu
                 </p>
@@ -913,44 +953,24 @@ export function ArticlePage() {
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between gap-4 border-b border-border/70 py-3">
+                <div className="flex items-center justify-between gap-4 py-3">
                   <span className="text-xs text-muted-foreground">Dodano</span>
                   <span className="font-mono text-xs font-medium text-foreground">
                     {formatDate(data?.createdAt)}
                   </span>
                 </div>
-
-                <div className="flex items-center justify-between gap-4 py-3">
-                  <span className="text-xs text-muted-foreground">
-                    Obserwujący
-                  </span>
-                  <span className="inline-flex -space-x-1.5">
-                    <span className="grid size-7 place-items-center rounded-full border-2 border-card bg-primary text-[10px] font-bold text-primary-foreground">
-                      MZ
-                    </span>
-                    <span className="grid size-7 place-items-center rounded-full border-2 border-card bg-muted text-[10px] font-bold text-muted-foreground">
-                      TG
-                    </span>
-                    <span className="grid size-7 place-items-center rounded-full border-2 border-card bg-muted text-[10px] font-bold text-muted-foreground">
-                      +4
-                    </span>
-                  </span>
-                </div>
               </div>
 
               {/* Akcje artykułu */}
-              <div className="mt-4 grid grid-cols-2 gap-2 border-t border-border pt-4">
+              <div className="mt-4 border-t border-border pt-4">
                 <Button
                   onClick={() => articleModal.openArchivize()}
                   variant="destructive"
                   size="sm"
+                  className="w-full"
                 >
                   <Archive />
                   Archiwizuj
-                </Button>
-                <Button variant="outline" size="sm">
-                  <Bell />
-                  Obserwuj
                 </Button>
               </div>
             </section>

@@ -1,6 +1,5 @@
 import {
   SidebarGroup,
-  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -20,10 +19,6 @@ interface NavMainProps {
 export function NavMain({ items }: NavMainProps) {
   return (
     <SidebarGroup>
-      <SidebarGroupLabel className="group-data-[collapsible=icon]:hidden">
-        Główne
-      </SidebarGroupLabel>
-
       <SidebarMenu>
         {items.map((item) => (
           <SidebarMenuItem key={item.title}>

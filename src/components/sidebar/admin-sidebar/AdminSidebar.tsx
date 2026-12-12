@@ -21,15 +21,11 @@ import {
   CircleQuestionMark,
   Cog,
   CogIcon,
-  Heart,
-  LandPlot,
   Layers2,
   Link,
   MailQuestionMark,
   Network,
-  Newspaper,
   NotebookTabs,
-  NotepadText,
   PieChartIcon,
   Plus,
   School,
@@ -74,22 +70,15 @@ const data = {
     { title: "Sekcje FAQ", url: "admin/faqs", icon: <BookOpen /> },
     { title: "Tagi", url: "admin/tags", icon: <Tags /> },
 
-    { title: "Rejestr tematów", url: "/topics", icon: <NotepadText /> },
-
     { title: "Statystyki", url: "/stats", icon: <ChartNoAxesCombined /> },
-    { title: "Narzędzia sieciowe", url: "/network-tools", icon: <Network /> },
+
     { title: "Szkoły projektowe", url: "/schools", icon: <School /> },
     { title: "Działy i kontakty", url: "/departments", icon: <NotebookTabs /> },
     { title: "Zabawne wiad.", url: "/fun", icon: <Smile /> },
     { title: "Oczekujące", url: "/pending", icon: <PieChartIcon /> },
   ],
 
-  projects: [
-    { name: "Ulubione artykuły", url: "#", icon: <Heart /> },
-    { name: "Kolekcje", url: "#", icon: <Layers2 /> },
-    { name: "Wpisy", url: "#", icon: <Newspaper /> },
-    { name: "Etykiety", url: "#", icon: <LandPlot /> },
-  ],
+  projects: [{ name: "Kolekcje", url: "#", icon: <Layers2 /> }],
 
   others: [
     { name: "Ustawienia", url: "/admin/account-settings", icon: <Settings /> },

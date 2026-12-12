@@ -27,6 +27,7 @@ import { FaqDetailsLayout } from "../../pages/app/faq-details/view/FaqDetailsLay
 import { UserFaqSettingsLayout } from "../../pages/app/faq-settings/view/UserFaqSettingsLayout";
 import { UserFaqsLayout } from "../../pages/app/faqs/view/UserFaqsLayout";
 import { UsefulLinksLayout } from "../../pages/app/important-links/views/UsefulLinksLayout";
+import { MyWorkspacesLayout } from "../../pages/app/my-workspaces/view/MyWorkspacesLayout";
 import { NewArticleLayout } from "../../pages/app/newArticle/view/NewArticleLayout";
 import { NewWorkspaceLayout } from "../../pages/app/newWorkspace/view/NewWorkspaceLayout";
 import { RegisterActivityLayout } from "../../pages/app/register-activity/view/RegisterActivityLayout";
@@ -91,6 +92,7 @@ export const AppRoutes = () => {
               path="/register-activity"
               element={<RegisterActivityLayout />}
             />
+            <Route path="/my-workspaces" element={<MyWorkspacesLayout />} />
             <Route path="/settings" element={<AppSettingsLayout />} />
             <Route path="/settings/my-labels" element={<UserLabelsLayout />} />
           </Route>

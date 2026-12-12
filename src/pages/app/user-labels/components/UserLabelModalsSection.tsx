@@ -136,8 +136,8 @@ export default function UserLabelModalsSection({
           Czy na pewno chcesz usunąć etykietę{" "}
           <strong className="text-primary">{label.name}</strong>?
           <br />
-          Usunięcie etykiety spowoduje również usunięcie jej przypisań do
-          artykułów.
+          Artykuły pozostaną bez zmian. Usunięte zostaną jedynie przypisania tej
+          etykiety do artykułów.
         </ConfirmDialog>
       );
 

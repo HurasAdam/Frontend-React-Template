@@ -10,7 +10,12 @@ const findByArticleId = (articleId: string) => {
   return API.get(`${BASE_URL}/${articleId}`);
 };
 
+const removeUserArticleLabel = (userArticleLabel: string) => {
+  return API.delete(`${BASE_URL}/${userArticleLabel}`);
+};
+
 export const userArticleLabelsService = {
   setLabel,
   findByArticleId,
+  removeUserArticleLabel,
 };

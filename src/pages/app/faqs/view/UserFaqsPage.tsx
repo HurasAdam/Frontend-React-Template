@@ -76,10 +76,10 @@ export const UserFaqsPage = () => {
 
       {/* Header */}
       <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div className="space-y-2">
-          <h1 className="text-[22px] font-semibold tracking-[-0.035em] sm:text-2xl">
-            Pytania i odpowiedzi
-          </h1>
+        <div className="space-y-1">
+          <h2 className="text-lg font-semibold tracking-tight">
+            Moje kolekcje
+          </h2>
 
           <p className="max-w-xl text-[13px] leading-[1.7] text-muted-foreground">
             Znajdź odpowiedzi na najczęściej zadawane pytania.

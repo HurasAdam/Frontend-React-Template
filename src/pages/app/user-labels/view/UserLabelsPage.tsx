@@ -5,6 +5,7 @@
 
 import {
   CircleHelp,
+  ExternalLink,
   LockKeyhole,
   MoreHorizontal,
   Pencil,
@@ -220,11 +221,24 @@ export const UserLabelsPage = () => {
                             </Button>
                           </DropdownMenuTrigger>
 
-                          <DropdownMenuContent align="end" className="w-40">
+                          <DropdownMenuContent align="end" className="w-44">
                             <DropdownMenuItem onClick={() => openEdit(label)}>
                               <Pencil className="mr-2 size-4" />
                               Edytuj
                             </DropdownMenuItem>
+
+                            <>
+                              <DropdownMenuSeparator />
+
+                              <DropdownMenuItem
+                                onClick={() =>
+                                  navigate(`/articles?userLabelId=${label.id}`)
+                                }
+                              >
+                                <ExternalLink className="mr-2 size-4" />
+                                Pokaż artykuły
+                              </DropdownMenuItem>
+                            </>
 
                             <DropdownMenuSeparator />
 

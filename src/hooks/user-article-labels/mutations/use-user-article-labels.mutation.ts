@@ -7,3 +7,10 @@ export const useSetUserArticleLabelMutation = () => {
       userArticleLabelsService.setLabel(payload),
   });
 };
+
+export const useRemoveUserArticleLabelMutation = () => {
+  return useMutation({
+    mutationFn: (userArticleLabelId: string) =>
+      userArticleLabelsService.removeUserArticleLabel(userArticleLabelId),
+  });
+};
