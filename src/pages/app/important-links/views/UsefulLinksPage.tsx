@@ -101,7 +101,7 @@ export function UsefullLinksPage({
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] space-y-7 animate-fade-in">
+    <div className="mx-auto w-full space-y-7 animate-fade-in">
       <UsefulLinksHeader
         openAddLink={openAddLink}
         openAddCategory={openAddCategory}

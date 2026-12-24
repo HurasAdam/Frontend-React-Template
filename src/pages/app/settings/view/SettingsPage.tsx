@@ -40,9 +40,9 @@ export const SettingsPage = ({ onManageLabels }: SettingsPageProps) => {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="mx-auto w-full max-w-[900px]">
+      <div className="mx-auto w-full">
         {/* HEADER */}
-        <h1 className="mb-7 flex items-center gap-2 text-2xl font-semibold">
+        <h1 className="mb-7 flex items-center gap-2 text-xl font-semibold">
           <SettingsIcon
             size={24}
             className="text-muted-foreground"

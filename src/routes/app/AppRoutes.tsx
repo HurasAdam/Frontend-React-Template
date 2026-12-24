@@ -19,6 +19,9 @@ import { DashboardLayout } from "../../pages/app/dashboard/view/DashboardLayout"
 import { WorkspaceLayout } from "../../layouts/WorkspaceLayout";
 import FaqQuestionsLayout from "../../pages/admin/faq/view/FaqQuestionsLayout";
 import FaqSettingsLayout from "../../pages/admin/faq/view/FaqSettingsLayout";
+import JstProjectSchoolsLayout from "../../pages/admin/jst-project/view/JstProjectSchoolsLayout";
+import JstProjectSettingsLayout from "../../pages/admin/jst-project/view/JstProjectSettingsLayout";
+import JstProjectsLayout from "../../pages/admin/jst-projects/view/JstProjectsLayout";
 import { ArticleHistoryLayout } from "../../pages/app/article/view/ArticleHistoryLayout";
 import { ArticleLayout } from "../../pages/app/article/view/ArticleLayout";
 import { EditArticleLayout } from "../../pages/app/article/view/EditArticleLayout";
@@ -27,6 +30,9 @@ import { FaqDetailsLayout } from "../../pages/app/faq-details/view/FaqDetailsLay
 import { UserFaqSettingsLayout } from "../../pages/app/faq-settings/view/UserFaqSettingsLayout";
 import { UserFaqsLayout } from "../../pages/app/faqs/view/UserFaqsLayout";
 import { UsefulLinksLayout } from "../../pages/app/important-links/views/UsefulLinksLayout";
+
+import { ProjectDetailsLayout } from "../../pages/app/jst-project-details/view/ProjectDetailsLayout";
+import { ProjectsLayout } from "../../pages/app/jst-projects/view/ProjectsLayout";
 import { MyWorkspacesLayout } from "../../pages/app/my-workspaces/view/MyWorkspacesLayout";
 import { NewArticleLayout } from "../../pages/app/newArticle/view/NewArticleLayout";
 import { NewWorkspaceLayout } from "../../pages/app/newWorkspace/view/NewWorkspaceLayout";
@@ -92,6 +98,12 @@ export const AppRoutes = () => {
               path="/register-activity"
               element={<RegisterActivityLayout />}
             />
+
+            <Route path="/jst-projects" element={<ProjectsLayout />} />
+            <Route
+              path="/jst-projects/:id/details"
+              element={<ProjectDetailsLayout />}
+            />
             <Route path="/my-workspaces" element={<MyWorkspacesLayout />} />
             <Route path="/settings" element={<AppSettingsLayout />} />
             <Route path="/settings/my-labels" element={<UserLabelsLayout />} />
@@ -143,6 +155,20 @@ export const AppRoutes = () => {
                 element={<FaqQuestionsLayout />}
               />
               <Route path="/admin/faqs/new" element={<AddFaqLayout />} />
+              <Route
+                path="/admin/jst-projects"
+                element={<JstProjectsLayout />}
+              />
+
+              <Route
+                path="/admin/jst-projects/:projectId/schools"
+                element={<JstProjectSchoolsLayout />}
+              />
+
+              <Route
+                path="/admin/jst-projects/:projectId/settings"
+                element={<JstProjectSettingsLayout />}
+              />
 
               <Route
                 path="/admin/account-settings"

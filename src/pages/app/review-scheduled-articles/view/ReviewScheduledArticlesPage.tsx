@@ -260,7 +260,7 @@ export function ReviewScheduledArticlesPage() {
     <div className="space-y-4">
       {/* Page header */}
       <section className="space-y-1.5">
-        <h1 className="text-[22px] font-semibold tracking-[-0.035em] sm:text-2xl">
+        <h1 className="text-[22px] font-semibold tracking-[-0.035em] sm:text-xl">
           Weryfikacja okresowa
         </h1>
 

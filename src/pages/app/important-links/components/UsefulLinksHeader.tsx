@@ -1,4 +1,4 @@
-import { FolderPlus, Plus } from "lucide-react";
+import { FolderPlus, Link, Plus } from "lucide-react";
 
 import { Button } from "../../../../components/ui/button";
 
@@ -12,14 +12,20 @@ export const UsefulLinksHeader = ({
   openAddCategory,
 }: UsefulLinksHeaderProps) => {
   return (
-    <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-      <div className="space-y-1.5">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Przydatne linki
-        </h1>
+    <header className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+      <div className="space-y-1">
+        <div className="flex items-center gap-2.5">
+          <div className="flex size-8.5 shrink-0 items-center justify-center rounded-lg border border-primary/10 bg-primary/5 text-primary">
+            <Link aria-hidden="true" className="size-4" strokeWidth={1.7} />
+          </div>
 
-        <p className="max-w-xl text-sm text-muted-foreground">
-          Linki i materiały przydatne w codziennej pracy Helpdesku.
+          <h1 className="text-xl font-semibold tracking-tight text-foreground">
+            Przydatne linki
+          </h1>
+        </div>
+
+        <p className="max-w-xl text-[13px] leading-5 text-muted-foreground">
+          Materiały i odnośniki przydatne w codziennej pracy.
         </p>
       </div>
 
@@ -27,25 +33,23 @@ export const UsefulLinksHeader = ({
         <Button
           type="button"
           variant="outline"
-          size="sm"
           onClick={openAddCategory}
-          className="h-10 shrink-0 gap-2 rounded-lg px-4 text-[13px] shadow-sm"
+          className="h-9 shrink-0 gap-2 rounded-lg px-3.5 text-[13px] font-medium transition-colors motion-reduce:transition-none"
         >
-          <FolderPlus className="h-4 w-4" />
+          <FolderPlus className="size-4" />
           <span className="hidden sm:inline">Nowa kategoria</span>
           <span className="sm:hidden">Kategoria</span>
         </Button>
 
         <Button
           type="button"
-          size="sm"
           onClick={openAddLink}
-          className="h-10 shrink-0 gap-2 rounded-lg px-4 text-[13px] shadow-sm"
+          className="h-9 shrink-0 gap-2 rounded-lg px-3.5 text-[13px] font-medium transition-colors motion-reduce:transition-none"
         >
-          <Plus className="h-4 w-4" />
+          <Plus className="size-4" />
           Dodaj link
         </Button>
       </div>
-    </div>
+    </header>
   );
 };

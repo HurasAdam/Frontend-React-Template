@@ -1,19 +1,22 @@
+/** @copyright 2026 Adam Huras · @license Apache-2.0 */
+
 import type { LucideIcon } from "lucide-react";
 import {
   BookOpen,
   BriefcaseBusiness,
   Crown,
   Folder,
+  FolderOpen,
   Grid2X2,
   List,
   Plus,
   Rocket,
 } from "lucide-react";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { useNavigate } from "react-router-dom";
 import { useFindWorkspacesQuery } from "../../../../hooks/workspaces/queries/use-workspace.queries";
 
 interface UserCollection {
@@ -99,65 +102,82 @@ export const MyWorkspacesPage = ({
   return (
     <section className="space-y-5">
       {/* HEADER */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="text-lg font-semibold tracking-tight">
-            Moje kolekcje
-          </h2>
-          <p className="max-w-xl text-[13px] leading-[1.7] text-muted-foreground mt-1">
-            Organizuj artykuły w prywatne kolekcje.
+      <header className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2.5">
+            <div className="flex size-8.5 shrink-0 items-center justify-center rounded-lg border border-primary/10 bg-primary/5 text-primary">
+              <FolderOpen
+                aria-hidden="true"
+                className="size-4"
+                strokeWidth={1.7}
+              />
+            </div>
+
+            <div className="flex items-center gap-2.5">
+              <h1 className="text-xl font-semibold tracking-tight text-foreground">
+                Moje kolekcje
+              </h1>
+
+              {!isLoading && !isError && (
+                <span
+                  className="inline-flex h-5 min-w-5 items-center justify-center rounded-md border border-border bg-muted/50 px-1.5 text-[11px] font-medium tabular-nums text-muted-foreground"
+                  aria-label={`Liczba kolekcji: ${collections.length}`}
+                >
+                  {collections.length}
+                </span>
+              )}
+            </div>
+          </div>
+
+          <p className="max-w-xl text-[13px] leading-5 text-muted-foreground">
+            Twoje prywatne kolekcje artykułów.
           </p>
         </div>
 
         <Button
           onClick={() => navigate("/workspaces/new")}
-          className="h-9 shrink-0 rounded-lg"
+          className="h-9 shrink-0 gap-2 rounded-lg px-3.5 text-[13px] font-medium transition-colors motion-reduce:transition-none"
         >
-          <Plus className="mr-2 size-4" />
+          <Plus className="size-4" />
           Nowa kolekcja
         </Button>
-      </div>
+      </header>
 
-      {/* TOOLBAR */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex items-center rounded-lg border bg-muted/40 p-0.5">
-          <button
-            type="button"
-            onClick={() => setViewMode("grid")}
-            aria-pressed={viewMode === "grid"}
-            className={cn(
-              "inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors",
-              viewMode === "grid"
-                ? "bg-background text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            <Grid2X2 className="size-3.5" />
-            Karty
-          </button>
+      {/* VIEW CONTROLS */}
+      <div
+        role="group"
+        aria-label="Sposób wyświetlania kolekcji"
+        className="flex w-fit items-center gap-1 rounded-xl border border-border bg-muted/40 p-1"
+      >
+        <button
+          type="button"
+          onClick={() => setViewMode("grid")}
+          aria-label="Widok kart"
+          aria-pressed={viewMode === "grid"}
+          className={cn(
+            "flex size-8 items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none",
+            viewMode === "grid"
+              ? "bg-card text-primary shadow-sm"
+              : "text-muted-foreground hover:bg-card/60 hover:text-foreground",
+          )}
+        >
+          <Grid2X2 aria-hidden="true" className="size-4" />
+        </button>
 
-          <button
-            type="button"
-            onClick={() => setViewMode("list")}
-            aria-pressed={viewMode === "list"}
-            className={cn(
-              "inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors",
-              viewMode === "list"
-                ? "bg-background text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            <List className="size-3.5" />
-            Lista
-          </button>
-        </div>
-
-        {!isLoading && !isError && (
-          <span className="text-xs text-muted-foreground">
-            {collections.length}{" "}
-            {collections.length === 1 ? "kolekcja" : "kolekcji"}
-          </span>
-        )}
+        <button
+          type="button"
+          onClick={() => setViewMode("list")}
+          aria-label="Widok listy"
+          aria-pressed={viewMode === "list"}
+          className={cn(
+            "flex size-8 items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none",
+            viewMode === "list"
+              ? "bg-card text-primary shadow-sm"
+              : "text-muted-foreground hover:bg-card/60 hover:text-foreground",
+          )}
+        >
+          <List aria-hidden="true" className="size-4" />
+        </button>
       </div>
 
       {/* CONTENT */}

@@ -3,11 +3,10 @@
  * @license Apache-2.0
  */
 
-import { ArrowLeft } from "lucide-react";
 import { Link, matchPath, useLocation, useNavigate } from "react-router-dom";
 
-import { Button } from "@/components/ui/button";
 import { useFindArticleQuery } from "@/hooks/articles/queries/use-articles.queries";
+import { useSidebar } from "../ui/sidebar";
 
 type BreadcrumbItem = {
   label: string;
@@ -26,26 +25,26 @@ const breadcrumbRoutes: BreadcrumbRoute[] = [
   },
   {
     path: "/articles",
-    breadcrumbs: [{ label: "Artykuły", path: "/articles" }],
+    breadcrumbs: [{ label: "Baza artykułów", path: "/articles" }],
   },
   {
     path: "/articles/new",
     breadcrumbs: [
-      { label: "Artykuły", path: "/articles" },
+      { label: "Baza artykułów", path: "/articles" },
       { label: "Nowy artykuł", path: "/articles/new" },
     ],
   },
   {
     path: "/articles/:articleId",
     breadcrumbs: [
-      { label: "Artykuły", path: "/articles" },
+      { label: "Baza artykułów", path: "/articles" },
       { label: "Szczegóły artykułu", path: "" },
     ],
   },
   {
     path: "/articles/:articleId/edit",
     breadcrumbs: [
-      { label: "Artykuły", path: "/articles" },
+      { label: "Baza artykułów", path: "/articles" },
       { label: "Szczegóły artykułu", path: "" },
       { label: "Edytuj artykuł", path: "" },
     ],
@@ -53,7 +52,7 @@ const breadcrumbRoutes: BreadcrumbRoute[] = [
   {
     path: "/articles/:articleId/history",
     breadcrumbs: [
-      { label: "Artykuły", path: "/articles" },
+      { label: "Baza artykułów", path: "/articles" },
       { label: "Szczegóły artykułu", path: "" },
       { label: "Historia zmian", path: "" },
     ],
@@ -66,7 +65,7 @@ const breadcrumbRoutes: BreadcrumbRoute[] = [
     path: "/review-scheduled-articles",
     breadcrumbs: [
       {
-        label: "Artykuły do weryfikacji",
+        label: "Baza artykułów do weryfikacji",
         path: "/review-scheduled-articles",
       },
     ],
@@ -90,6 +89,8 @@ const breadcrumbRoutes: BreadcrumbRoute[] = [
 export function AppBreadcrumbs() {
   const location = useLocation();
   const navigate = useNavigate();
+
+  const { open } = useSidebar();
 
   const currentRoute = breadcrumbRoutes.find((route) =>
     matchPath({ path: route.path, end: true }, location.pathname),
@@ -115,15 +116,17 @@ export function AppBreadcrumbs() {
   };
 
   return (
-    <div className="flex min-w-0 items-center gap-3 px-3">
-      <Button
+    <div
+      className={`${open ? "flex min-w-0 items-center gap-3 " : "flex min-w-0 items-center gap-3  ml-20"} `}
+    >
+      {/* <Button
         variant="secondary"
         size="sm"
         aria-label="Wróć do poprzedniej strony"
         onClick={handleBack}
       >
-        <ArrowLeft />
-      </Button>
+        <Database />
+      </Button> */}
 
       <div className="h-5 w-px shrink-0 bg-border/70" />
 

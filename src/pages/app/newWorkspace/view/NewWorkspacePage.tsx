@@ -1,4 +1,4 @@
-import { Check, PlusIcon } from "lucide-react";
+import { Check, FolderPlus } from "lucide-react";
 import { useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -99,19 +99,21 @@ export const NewWorkspacePage = ({ onClose }) => {
     >
       <div className="mx-auto w-full">
         {/* HEADER */}
-        <div className="mb-10 flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-primary/10 text-primary">
-            <PlusIcon size={18} />
+        <header className="mb-8 flex items-center gap-3">
+          <div className="flex size-8.5 shrink-0 items-center justify-center rounded-lg border border-primary/10 bg-primary/5 text-primary">
+            <FolderPlus size={16} strokeWidth={1.7} />
           </div>
 
-          <div>
-            <h1 className="text-2xl font-semibold">Nowa kolekcja</h1>
-            <p className="text-sm text-muted-foreground">
-              Określ uprawnienia i poziom dostępu w systemie
+          <div className="space-y-1">
+            <h1 className="text-xl font-semibold tracking-tight text-foreground">
+              Nowa kolekcja
+            </h1>
+
+            <p className="text-[13px] leading-5 text-muted-foreground">
+              Utwórz kolekcję i określ, kto będzie miał do niej dostęp.
             </p>
           </div>
-        </div>
-
+        </header>
         {/* BASIC */}
         <Section title="Podstawowe informacje">
           <Card>

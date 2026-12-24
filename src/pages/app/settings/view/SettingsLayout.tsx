@@ -3,8 +3,8 @@ import { SettingsPage } from "./SettingsPage";
 
 export const SettingsLayout = () => {
   return (
-    <PageContainer variant="wide">
-      <div className="space-y-8 py-10">
+    <PageContainer variant="default">
+      <div className="px-4 py-5 sm:px-5 sm:py-4 lg:px-10 lg:py-10">
         <SettingsPage />
       </div>
     </PageContainer>

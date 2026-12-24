@@ -67,15 +67,18 @@ const data = {
 
     { title: "Role i uprawnienia", url: "admin/roles", icon: <CogIcon /> },
     { title: "Produkty", url: "admin/products", icon: <Box /> },
+    {
+      title: "Szkoły projektowe",
+      url: "/admin/jst-projects",
+      icon: <School />,
+    },
     { title: "Sekcje FAQ", url: "admin/faqs", icon: <BookOpen /> },
+    { title: "Działy i kontakty", url: "/departments", icon: <NotebookTabs /> },
     { title: "Tagi", url: "admin/tags", icon: <Tags /> },
 
-    { title: "Statystyki", url: "/stats", icon: <ChartNoAxesCombined /> },
-
-    { title: "Szkoły projektowe", url: "/schools", icon: <School /> },
-    { title: "Działy i kontakty", url: "/departments", icon: <NotebookTabs /> },
     { title: "Zabawne wiad.", url: "/fun", icon: <Smile /> },
     { title: "Oczekujące", url: "/pending", icon: <PieChartIcon /> },
+    { title: "Statystyki", url: "/stats", icon: <ChartNoAxesCombined /> },
   ],
 
   projects: [{ name: "Kolekcje", url: "#", icon: <Layers2 /> }],

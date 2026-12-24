@@ -15,8 +15,6 @@ export default function FaqModalsSection({ type, isOpen, onClose }: Props) {
     case "ADD_FAQ":
       return <AddFaqModal isOpen={isOpen} onClose={onClose} />;
 
-    // Tutaj później dodasz DELETE_FAQ.
-
     default:
       return null;
   }

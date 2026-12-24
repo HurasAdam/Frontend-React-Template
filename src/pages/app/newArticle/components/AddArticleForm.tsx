@@ -70,7 +70,7 @@ export const AddArticleForm = ({
 
   return (
     <div className="w-full pb-6">
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
         {/* ============================================================
             MAIN CONTENT
         ============================================================ */}

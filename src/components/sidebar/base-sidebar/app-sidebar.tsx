@@ -20,6 +20,7 @@ import {
 
 import {
   AudioLinesIcon,
+  BookOpen,
   BookSearch,
   CalendarClock,
   ChartNoAxesCombined,
@@ -27,7 +28,6 @@ import {
   FilePlus,
   Layers2,
   LayoutDashboard,
-  Library,
   Link,
   MailQuestionMark,
   Network,
@@ -61,17 +61,19 @@ const data = {
   navMain: [
     { title: "Tablica", url: "/dashboard", icon: <LayoutDashboard /> },
     { title: "Baza artykułów", url: "/articles", icon: <BookSearch /> },
+    { title: "Sekcje FAQ", url: "/faqs", icon: <BookOpen /> },
     { title: "Przydatne linki", url: "/important-links", icon: <Link /> },
     {
       title: "Rejestr tematów",
       url: "/register-activity",
       icon: <NotepadText />,
     },
-    { title: "Sekcje FAQ", url: "/faqs", icon: <Library /> },
-    { title: "Statystyki", url: "/stats", icon: <ChartNoAxesCombined /> },
-    { title: "Narzędzia sieciowe", url: "/network-tools", icon: <Network /> },
-    { title: "Szkoły projektowe", url: "/schools", icon: <School /> },
+    { title: "Szkoły projektowe", url: "/jst-projects", icon: <School /> },
     { title: "Działy i kontakty", url: "/departments", icon: <NotebookTabs /> },
+    { title: "Narzędzia sieciowe", url: "/network-tools", icon: <Network /> },
+
+    { title: "Statystyki", url: "/stats", icon: <ChartNoAxesCombined /> },
+
     { title: "Zabawne wiad.", url: "/fun", icon: <Smile /> },
   ],
 

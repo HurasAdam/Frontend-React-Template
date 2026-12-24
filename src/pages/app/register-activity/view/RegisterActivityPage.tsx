@@ -115,19 +115,19 @@ export function RegisterActivityPage() {
         : "produktów";
 
   return (
-    <main className="min-h-full w-full min-w-0 pb-10 text-foreground">
+    <main className="min-h-full w-full min-w-0 text-foreground">
       <div className="mx-auto w-full">
         {/* Page header */}
 
         <header className="mb-8 border-b border-border/70 pb-6">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="space-y-1.5">
-              <h1 className="text-2xl font-semibold tracking-tight">
+            <div className="space-y-1">
+              <h1 className="text-xl font-semibold tracking-tight">
                 Rejestr zgłoszeń
               </h1>
 
               <p className="max-w-xl text-sm text-muted-foreground">
-                Odnotuj temat poruszony podczas kontaktu z użytkownikiem.
+                Odnotuj poruszone tematy zgłoszeń.
               </p>
             </div>
 

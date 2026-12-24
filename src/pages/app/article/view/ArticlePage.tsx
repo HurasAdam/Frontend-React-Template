@@ -12,19 +12,16 @@ import {
   Clock3,
   EyeOff,
   FileCog,
-  FileText,
   Flag,
   Globe,
   History,
   MessageSquareText,
-  MoreHorizontal,
   Package,
-  Pencil,
-  Pin,
   Plus,
   Sparkles,
   Tags,
   Trash2,
+  UserRound,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -37,13 +34,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import {
   Popover,
   PopoverContent,
@@ -201,6 +191,7 @@ function ChangeRequestNoteIndicator({
               <span className="flex size-9 shrink-0 items-center justify-center rounded-md border border-amber-500/25 bg-amber-500/[0.06] text-amber-700 dark:text-amber-400">
                 <MessageSquareText className="size-4" />
               </span>
+
               <div className="min-w-0">
                 <DialogTitle className="text-base">Uwagi lidera</DialogTitle>
                 <DialogDescription className="mt-1 text-xs">
@@ -296,48 +287,12 @@ export function ArticlePage() {
     useFindUserArticleLabelByArticleIdQuery(articleId!);
 
   const { setUserArticleLabel } = useSetUserArticleLabel();
-
   const { removeUserArticleLabel } = useRemoveUserArticleLabel();
 
   const [isChangeRequestNoteOpen, setIsChangeRequestNoteOpen] = useState(false);
   const [isFavoritePopoverOpen, setIsFavoritePopoverOpen] = useState(false);
 
   const assignedLabel = myArticleLabel?.label ?? null;
-
-  const handleGoBack = () => {
-    if (window.history.length > 1) {
-      navigate(-1);
-      return;
-    }
-
-    navigate("/articles");
-  };
-
-  const handleFavoritePopoverChange = (open: boolean) => {
-    setIsFavoritePopoverOpen(open);
-  };
-
-  const handleSelectFavoriteLabel = (labelId: string) => {
-    if (!articleId || assignedLabel?.id === labelId) {
-      setIsFavoritePopoverOpen(false);
-      return;
-    }
-
-    setUserArticleLabel({
-      articleId,
-      labelId,
-    });
-
-    setIsFavoritePopoverOpen(false);
-  };
-
-  console.log("MY LABEL:", myArticleLabel);
-  const handleRemoveFavoriteLabel = () => {
-    if (!articleId || !assignedLabel) return;
-
-    removeUserArticleLabel(myArticleLabel.userArticleLabelId);
-    setIsFavoritePopoverOpen(false);
-  };
 
   const responseVariantModal = useArticleResponseVariantModal();
   const articleModal = useArticleModal();
@@ -393,175 +348,129 @@ export function ArticlePage() {
             ? `Odrzucił ${reviewerName}`
             : "Artykuł nie został jeszcze zatwierdzony";
 
+  const handleGoBack = () => {
+    if (window.history.length > 1) {
+      navigate(-1);
+      return;
+    }
+
+    navigate("/articles");
+  };
+
+  const handleSelectFavoriteLabel = (labelId: string) => {
+    if (!articleId || assignedLabel?.id === labelId) {
+      setIsFavoritePopoverOpen(false);
+      return;
+    }
+
+    setUserArticleLabel({
+      articleId,
+      labelId,
+    });
+
+    setIsFavoritePopoverOpen(false);
+  };
+
+  const handleRemoveFavoriteLabel = () => {
+    if (!articleId || !myArticleLabel?.userArticleLabelId) return;
+
+    removeUserArticleLabel(myArticleLabel.userArticleLabelId);
+    setIsFavoritePopoverOpen(false);
+  };
+
   return (
     <main className="min-h-screen text-foreground">
       <div className="mx-auto w-full max-w-[1480px]">
         {/* Nagłówek strony */}
-        <header className="flex items-center justify-between border-b border-border pb-4">
+        <header className="flex min-w-0 items-center gap-3 border-b border-border pb-4">
           <button
             type="button"
             onClick={handleGoBack}
+            aria-label="Wróć"
+            title="Wróć"
             className="
-              inline-flex items-center gap-2
-              text-sm font-medium text-muted-foreground
-              transition-colors hover:text-foreground
-            "
+      inline-flex size-8 shrink-0 items-center justify-center
+      rounded-md text-muted-foreground
+      transition-colors duration-150
+      hover:bg-muted hover:text-foreground
+      focus-visible:outline-none focus-visible:ring-2
+      focus-visible:ring-ring focus-visible:ring-offset-2
+    "
           >
-            <ArrowLeft className="size-4" strokeWidth={1.8} />
-            Wróć do listy
+            <ArrowLeft className="size-[18px]" strokeWidth={1.8} />
           </button>
+
+          <h1 className="min-w-0 truncate text-base font-semibold tracking-tight text-foreground">
+            {data?.title ?? "Artykuł"}
+          </h1>
         </header>
 
-        {/* Tytuł i akcje artykułu */}
-        <section className="grid grid-cols-1 items-start gap-5 pb-5 pt-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <ArticleReviewBanner
+          reviewStatus={reviewStatus}
+          lastVerifiedAt={data?.lastVerifiedAt ?? null}
+          publicationStatus={publicationStatus}
+          onApprove={() => articleModal.openApprove()}
+          onRequestChanges={() => articleModal.openRequestChanges()}
+          onVerify={() => articleModal.openVerify()}
+        />
+
+        {hasChangeRequestNote && (
+          <div className="mt-3">
+            <ChangeRequestNoteIndicator
+              note={changeRequestNote}
+              open={isChangeRequestNoteOpen}
+              onOpenChange={setIsChangeRequestNoteOpen}
+            />
+          </div>
+        )}
+
+        {/* Metadane i akcje artykułu */}
+        <section className="grid grid-cols-1 items-start gap-5 pb-5 pt-4 lg:grid-cols-[minmax(0,1fr)_330px]">
           <div className="min-w-0 space-y-4">
-            {/* Panel tytułu */}
-            <div className="min-w-0 rounded-xl border border-border bg-card p-5 sm:p-6">
-              <div className="mb-4 flex items-center justify-between gap-3">
-                <div className="flex min-w-0 items-center gap-2 text-[11px] text-muted-foreground">
-                  <FileText className="size-3.5 shrink-0" />
-
-                  <span className="font-medium">Artykuł</span>
-
-                  <span className="text-border">/</span>
-
-                  <span className="truncate font-mono tracking-wide text-foreground/70">
-                    {articleId}
-                  </span>
-                </div>
-
-                <span
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-medium ${reviewConfig.buttonClassName}`}
-                >
-                  <span
-                    className={`size-1.5 rounded-full ${reviewConfig.indicatorClassName}`}
-                  />
-                  {reviewConfig.label}
+            {/* Autor i tagi */}
+            <div className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-3 border-b border-border/70 px-1 pb-4">
+              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+                #{" "}
+                <span className="text-xs text-muted-foreground leading-tight">
+                  {" "}
                 </span>
-              </div>
-
-              {data?.importantMarker === "pin" && (
-                <div className="flex">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-chart-4/10 px-2.5 py-1 text-[11px] font-medium text-chart-4">
-                    <Pin className="size-3" />
-                    Przypięty
-                  </span>
-                </div>
-              )}
-
-              <h1 className="mt-4 break-words text-2xl font-semibold leading-tight tracking-tight sm:text-[24px]">
-                {data?.title ?? "Artykuł"}
-              </h1>
-
-              {/* Metadane artykułu */}
-              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border/70 pt-4 text-xs">
-                <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-                  <Package className="size-3.5 shrink-0" />
-                  <span className="font-medium text-foreground/80">
-                    {data?.product?.name ?? "Nie przypisano produktu"}
-                  </span>
-                </span>
-
-                <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-                  <Tags className="size-3.5 shrink-0" />
-                  <span className="font-medium text-foreground/80">
-                    {data?.category?.name ?? "Nie przypisano kategorii"}
-                  </span>
-                </span>
-
-                <span className="text-muted-foreground">
-                  Zweryfikowano:{" "}
-                  <span className="font-medium text-foreground/80">
-                    {formatDate(data?.lastVerifiedAt)}
-                  </span>
-                </span>
-
-                <span
-                  className="hidden text-border sm:inline"
-                  aria-hidden="true"
-                >
-                  /
-                </span>
-
-                <span className="ml-auto inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                  Autor:
-                  <span className="font-medium text-[11px] text-foreground/80">
-                    {authorName}
-                  </span>
-                </span>
-              </div>
-            </div>
-
-            {/* Tagi artykułu i menu akcji */}
-            <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2">
-              <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                 {data?.tags && data.tags.length > 0 ? (
                   data.tags.map((tag) => (
                     <span
                       key={tag.id}
                       className="rounded-md border border-border bg-muted/40 px-2 py-1 text-[11px] text-muted-foreground"
                     >
-                      #{tag.name}
+                      {tag.name}
                     </span>
                   ))
                 ) : (
-                  <span className="text-xs text-muted-foreground">
+                  <span className="text-[11px] text-muted-foreground">
                     Brak tagów
                   </span>
                 )}
               </div>
-
-              <div className="flex shrink-0 items-center gap-1">
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="size-8 shrink-0 text-muted-foreground"
-                      aria-label="Opcje tagów artykułu"
-                    >
-                      <MoreHorizontal className="size-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-
-                  <DropdownMenuContent
-                    align="end"
-                    sideOffset={8}
-                    className="w-52 rounded-2xl border-border/70 bg-popover p-1.5 shadow-xl"
-                  >
-                    <div className="px-3 py-2.5">
-                      <p className="text-xs font-semibold text-foreground">
-                        Zarządzanie tagami
-                      </p>
-                      <p className="mt-0.5 text-[11px] text-muted-foreground">
-                        Dostępne akcje
-                      </p>
-                    </div>
-
-                    <DropdownMenuSeparator className="bg-border/60" />
-
-                    <DropdownMenuItem
-                      onClick={() => console.info("Otwórz modal edycji: tags")}
-                      className="cursor-pointer rounded-xl px-2.5 py-2.5"
-                    >
-                      <div className="mr-2.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted">
-                        <Pencil className="size-4 text-muted-foreground" />
-                      </div>
-
-                      <div>
-                        <p className="text-sm font-medium text-foreground">
-                          Edytuj tagi
-                        </p>
-                        <p className="text-[11px] text-muted-foreground">
-                          Dodaj lub usuń przypisane tagi
-                        </p>
-                      </div>
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+              <div className="inline-flex min-w-0 items-center gap-2 text-xs">
+                <UserRound className="size-3.5 shrink-0 text-muted-foreground" />
+                <span className="text-muted-foreground">Autor</span>
+                <span className="truncate font-medium text-foreground">
+                  {authorName}
+                </span>
               </div>
             </div>
+
+            {/* Notatka dla pracownika */}
+            {data?.internalNote?.trim() && (
+              <section className="rounded-md min-h-3 border min-h-36 border-chart-4/25 border-l-2 border-l-chart-4 bg-chart-4/5 px-4 py-4">
+                <div className="flex items-center gap-2 text-sm font-semibold text-chart-4">
+                  <Sparkles className="size-4" />
+                  Notatka dla pracownika
+                </div>
+
+                <p className="mt-2 max-h-40 overflow-y-auto pl-4 pr-6 whitespace-pre-wrap break-words text-sm leading-7 text-foreground/85">
+                  {data.internalNote}
+                </p>
+              </section>
+            )}
           </div>
 
           {/* Kafelki akcji */}
@@ -586,8 +495,8 @@ export function ArticlePage() {
             </button>
 
             <button
-              onClick={() => navigate(`/articles/${articleId}/edit`)}
               type="button"
+              onClick={() => navigate(`/articles/${articleId}/edit`)}
               className="group flex min-h-[56px] min-w-0 items-center gap-2.5 rounded-lg border border-dashed border-border/80 bg-transparent p-3 text-left transition-colors hover:border-border hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
               <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-muted/60 text-muted-foreground transition-colors group-hover:text-foreground">
@@ -626,37 +535,8 @@ export function ArticlePage() {
         </section>
 
         {/* Główna zawartość i panel szczegółów */}
-        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_330px]">
           <div className="min-w-0 space-y-5">
-            <ArticleReviewBanner
-              reviewStatus={reviewStatus}
-              lastVerifiedAt={data?.lastVerifiedAt ?? null}
-              publicationStatus={publicationStatus}
-              onApprove={() => articleModal.openApprove()}
-              onRequestChanges={() => articleModal.openRequestChanges()}
-              onVerify={() => articleModal.openVerify()}
-            />
-
-            {hasChangeRequestNote && (
-              <ChangeRequestNoteIndicator
-                note={changeRequestNote}
-                open={isChangeRequestNoteOpen}
-                onOpenChange={setIsChangeRequestNoteOpen}
-              />
-            )}
-
-            {data?.internalNote && (
-              <section className="mx-auto w-[99%] rounded-md border border-chart-4/25 border-l-2 border-l-chart-4 bg-chart-4/5 px-4 py-4">
-                <div className="flex items-center gap-2 text-sm font-semibold text-chart-4">
-                  <Sparkles className="size-4" />
-                  Notatka dla pracownika
-                </div>
-                <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-7 text-foreground/85">
-                  {data.internalNote}
-                </p>
-              </section>
-            )}
-
             {/* Warianty odpowiedzi */}
             <section
               className="rounded-lg border border-border bg-card p-5 sm:p-6"
@@ -693,13 +573,16 @@ export function ArticlePage() {
                     <div className="grid size-10 place-items-center rounded-lg border border-border bg-muted/30">
                       <MessageSquareText className="size-4 text-muted-foreground" />
                     </div>
+
                     <p className="mt-3 text-sm font-medium">
                       Brak wariantów odpowiedzi
                     </p>
+
                     <p className="mt-1 max-w-xs text-xs leading-5 text-muted-foreground">
                       Dodaj gotową odpowiedź, aby ułatwić pracownikom obsługę
                       podobnych zgłoszeń.
                     </p>
+
                     <Button
                       className="mt-4"
                       variant="outline"
@@ -734,7 +617,7 @@ export function ArticlePage() {
 
                 <Popover
                   open={isFavoritePopoverOpen}
-                  onOpenChange={handleFavoritePopoverChange}
+                  onOpenChange={setIsFavoritePopoverOpen}
                 >
                   <PopoverTrigger asChild>
                     <Button
@@ -773,7 +656,7 @@ export function ArticlePage() {
 
                   <PopoverContent
                     align="end"
-                    sideOffset={8}
+                    sideOffset={7}
                     className="w-72 rounded-xl p-2.5"
                   >
                     <div className="px-2 py-1.5">
@@ -785,7 +668,7 @@ export function ArticlePage() {
                       </p>
                     </div>
 
-                    <div className="mt-2 space-y-0.5">
+                    <div className="mt-2 space-y-0.5 max-h-76 overflow-y-auto scrollbar-custom ">
                       {isMyLabelsLoading && (
                         <p className="px-2.5 py-3 text-xs text-muted-foreground">
                           Ładowanie etykiet...
@@ -805,12 +688,7 @@ export function ArticlePage() {
                                 handleSelectFavoriteLabel(label.id)
                               }
                               disabled={isSelected}
-                              className="
-                                flex w-full items-center gap-2.5 rounded-lg
-                                px-2.5 py-2 text-left text-sm
-                                transition-colors hover:bg-muted/70
-                                disabled:cursor-default disabled:opacity-100
-                              "
+                              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors hover:bg-muted/70 disabled:cursor-default disabled:opacity-100"
                             >
                               <span
                                 className={`size-2.5 shrink-0 rounded-full ${
@@ -845,14 +723,7 @@ export function ArticlePage() {
                         <button
                           type="button"
                           onClick={handleRemoveFavoriteLabel}
-                          className="
-                            mt-1 flex w-full items-center gap-2 rounded-lg
-                            px-2.5 py-2 text-left text-xs font-medium
-                            text-muted-foreground transition-colors
-                            hover:bg-destructive/5 hover:text-destructive
-                            focus-visible:outline-none focus-visible:ring-2
-                            focus-visible:ring-ring
-                          "
+                          className="mt-1 flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-muted-foreground transition-colors hover:bg-destructive/5 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                           <Trash2 className="size-3.5" />
                           Usuń oznaczenie
