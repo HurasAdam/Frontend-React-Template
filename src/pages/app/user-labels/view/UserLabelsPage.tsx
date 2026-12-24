@@ -64,7 +64,7 @@ export const UserLabelsPage = () => {
     <div className="min-h-screen bg-background">
       <div className="mx-auto w-full space-y-8">
         {/* PAGE HEADER */}
-        <h1 className="flex items-center gap-2 text-2xl font-semibold">
+        <h1 className="flex items-center gap-2 text-xl font-semibold">
           <Settings size={24} className="text-muted-foreground" aria-hidden />
           <span>Ustawienia</span>
         </h1>

@@ -6,8 +6,8 @@ import {
   BriefcaseBusiness,
   Crown,
   Folder,
-  FolderOpen,
   Grid2X2,
+  Layers2,
   List,
   Plus,
   Rocket,
@@ -106,7 +106,7 @@ export const MyWorkspacesPage = ({
         <div className="space-y-1">
           <div className="flex items-center gap-2.5">
             <div className="flex size-8.5 shrink-0 items-center justify-center rounded-lg border border-primary/10 bg-primary/5 text-primary">
-              <FolderOpen
+              <Layers2
                 aria-hidden="true"
                 className="size-4"
                 strokeWidth={1.7}

@@ -125,7 +125,7 @@ export const AddArticleForm = ({
                       Pole wymagane
                     </FormDescription>
 
-                    <FormMessage />
+                    <FormMessage className="text-xs text-primary" />
                   </FormItem>
                 )}
               />
@@ -339,7 +339,7 @@ export const AddArticleForm = ({
                         Wybierz co najmniej jeden tag opisujący artykuł.
                       </FormDescription>
 
-                      <FormMessage />
+                      <FormMessage className="text-xs text-primary" />
                     </FormItem>
                   );
                 }}
@@ -540,7 +540,7 @@ export const AddArticleForm = ({
                         Produkt, którego dotyczy artykuł.
                       </FormDescription>
 
-                      <FormMessage />
+                      <FormMessage className="text-xs text-primary" />
                     </FormItem>
                   );
                 }}
@@ -661,7 +661,7 @@ export const AddArticleForm = ({
                         Kategoria jest zależna od wybranego produktu.
                       </FormDescription>
 
-                      <FormMessage />
+                      <FormMessage className="text-xs text-primary" />
                     </FormItem>
                   );
                 }}
@@ -722,7 +722,7 @@ export const AddArticleForm = ({
                       użytkownikowi.
                     </FormDescription>
 
-                    <FormMessage />
+                    <FormMessage className="text-xs text-primary" />
                   </FormItem>
                 )}
               />

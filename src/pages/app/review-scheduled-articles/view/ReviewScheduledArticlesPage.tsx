@@ -259,17 +259,29 @@ export function ReviewScheduledArticlesPage() {
   return (
     <div className="space-y-4">
       {/* Page header */}
-      <section className="space-y-1.5">
-        <h1 className="text-[22px] font-semibold tracking-[-0.035em] sm:text-xl">
-          Weryfikacja okresowa
-        </h1>
+      {/* Page header */}
+      {/* Page header */}
+      <header className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2.5">
+            <div className="flex size-8.5 shrink-0 items-center justify-center rounded-lg border border-primary/10 bg-primary/5 text-primary">
+              <CalendarClock
+                aria-hidden="true"
+                className="size-4"
+                strokeWidth={1.7}
+              />
+            </div>
 
-        <p className="text-[13px] leading-relaxed text-muted-foreground">
-          Artykuły, które wymagają ponownego sprawdzenia poprawności
-          merytorycznej.
-        </p>
-      </section>
+            <h1 className="text-xl font-semibold tracking-tight text-foreground">
+              Weryfikacja okresowa
+            </h1>
+          </div>
 
+          <p className="max-w-xl text-[13px] leading-5 text-muted-foreground">
+            Artykuły wymagające ponownego sprawdzenia poprawności merytorycznej.
+          </p>
+        </div>
+      </header>
       {/* Results summary + top pagination */}
       {!isArticlesLoading && pagination && pagination.total > 0 && (
         <section className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

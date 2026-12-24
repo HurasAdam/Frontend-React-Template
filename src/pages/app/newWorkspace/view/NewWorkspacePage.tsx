@@ -99,17 +99,24 @@ export const NewWorkspacePage = ({ onClose }) => {
     >
       <div className="mx-auto w-full">
         {/* HEADER */}
-        <header className="mb-8 flex items-center gap-3">
-          <div className="flex size-8.5 shrink-0 items-center justify-center rounded-lg border border-primary/10 bg-primary/5 text-primary">
-            <FolderPlus size={16} strokeWidth={1.7} />
-          </div>
-
+        {/* HEADER */}
+        <header className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div className="space-y-1">
-            <h1 className="text-xl font-semibold tracking-tight text-foreground">
-              Nowa kolekcja
-            </h1>
+            <div className="flex items-center gap-2.5">
+              <div className="flex size-8.5 shrink-0 items-center justify-center rounded-lg border border-primary/10 bg-primary/5 text-primary">
+                <FolderPlus
+                  aria-hidden="true"
+                  className="size-4"
+                  strokeWidth={1.7}
+                />
+              </div>
 
-            <p className="text-[13px] leading-5 text-muted-foreground">
+              <h1 className="text-xl font-semibold tracking-tight text-foreground">
+                Nowa kolekcja
+              </h1>
+            </div>
+
+            <p className="max-w-xl text-[13px] leading-5 text-muted-foreground">
               Utwórz kolekcję i określ, kto będzie miał do niej dostęp.
             </p>
           </div>

@@ -1,4 +1,5 @@
 import { Search, X } from "lucide-react";
+
 import { Input } from "../../../../components/ui/input";
 import { cn } from "../../../../lib/utils";
 import { ActiveFilterChips } from "./ActiveFilterChips";
@@ -15,64 +16,34 @@ export function FilterSection({
   clearFilters,
 }) {
   return (
-    <div className="mb-8">
-      <div
-        className={cn(
-          "flex flex-col gap-2 rounded-2xl border border-border/60",
-          "bg-card/50 p-2",
-          "shadow-[0_1px_2px_rgba(0,0,0,0.03)]",
-          "lg:flex-row lg:items-center",
-        )}
-      >
+    <section className="mb-7" aria-label="Filtrowanie tematów">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         {/* Search */}
-
-        <div className="relative min-w-0 flex-1">
-          <Search
-            className={cn(
-              "pointer-events-none absolute left-3.5 top-1/2 z-10",
-              "h-4 w-4 -translate-y-1/2",
-              "text-muted-foreground/60",
-            )}
-          />
+        <div className="relative w-full sm:max-w-md">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
 
           <Input
             placeholder="Szukaj tematów..."
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            className={cn(
-              "h-10 w-full rounded-xl border-0 bg-background",
-              "pl-10 pr-9",
-              "text-sm shadow-none",
-              "placeholder:text-muted-foreground/55",
-              "focus-visible:ring-1 focus-visible:ring-primary/20",
-            )}
+            aria-label="Szukaj tematów"
+            className="h-10 rounded-xl pl-9"
           />
 
           {search && (
             <button
               type="button"
               onClick={() => setSearch("")}
-              className={cn(
-                "absolute right-2.5 top-1/2 -translate-y-1/2",
-                "flex h-6 w-6 items-center justify-center rounded-md",
-                "text-muted-foreground/60",
-                "transition-colors",
-                "hover:bg-muted hover:text-foreground",
-              )}
+              className="absolute right-2 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               aria-label="Wyczyść wyszukiwanie"
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="size-3.5" />
             </button>
           )}
         </div>
 
-        {/* Divider */}
-
-        <div className="hidden h-6 w-px bg-border/60 lg:block" />
-
         {/* Product filter */}
-
-        <div className="w-full lg:w-[250px] lg:shrink-0">
+        <div className="w-full sm:w-[230px] sm:shrink-0">
           <ProductFilterCombobox
             products={products}
             selected={selectedProduct}
@@ -81,33 +52,25 @@ export function FilterSection({
           />
         </div>
 
-        {/* Clear */}
-
-        <button
-          type="button"
-          onClick={hasActiveFilters ? clearFilters : undefined}
-          disabled={!hasActiveFilters}
-          aria-disabled={!hasActiveFilters}
-          className={cn(
-            "flex h-10 shrink-0 items-center justify-center gap-1.5",
-            "rounded-xl px-3",
-            "text-xs font-medium",
-            "transition-colors duration-150",
-            "focus-visible:outline-none",
-            "focus-visible:ring-2 focus-visible:ring-primary/20",
-            hasActiveFilters
-              ? "text-muted-foreground hover:bg-muted hover:text-foreground"
-              : "cursor-default text-muted-foreground/35",
-          )}
-        >
-          <X className="h-3.5 w-3.5" />
-
-          <span>Wyczyść</span>
-        </button>
+        {/* Clear filters */}
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={clearFilters}
+            className={cn(
+              "flex h-8 shrink-0 items-center justify-center gap-1.5",
+              "rounded-lg px-2 text-xs font-normal",
+              "text-muted-foreground transition-colors",
+              "hover:text-foreground",
+            )}
+          >
+            <X className="size-3.5" />
+            Wyczyść filtry
+          </button>
+        )}
       </div>
 
       {/* Active filters */}
-
       {hasActiveFilters && (
         <ActiveFilterChips
           products={products}
@@ -117,6 +80,6 @@ export function FilterSection({
           onClearSearch={() => setSearch("")}
         />
       )}
-    </div>
+    </section>
   );
 }

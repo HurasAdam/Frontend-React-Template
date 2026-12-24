@@ -1,4 +1,4 @@
-import { Plus, Search } from "lucide-react";
+import { ClipboardList, Plus, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { useFindAllTopicsQuery } from "../../../../hooks/product-topics/queries/use-product-topic-queries";
@@ -119,28 +119,36 @@ export function RegisterActivityPage() {
       <div className="mx-auto w-full">
         {/* Page header */}
 
-        <header className="mb-8 border-b border-border/70 pb-6">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="space-y-1">
-              <h1 className="text-xl font-semibold tracking-tight">
+        {/* Page header */}
+        <header className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2.5">
+              <div className="flex size-8.5 shrink-0 items-center justify-center rounded-lg border border-primary/10 bg-primary/5 text-primary">
+                <ClipboardList
+                  aria-hidden="true"
+                  className="size-4"
+                  strokeWidth={1.7}
+                />
+              </div>
+
+              <h1 className="text-xl font-semibold tracking-tight text-foreground">
                 Rejestr zgłoszeń
               </h1>
-
-              <p className="max-w-xl text-sm text-muted-foreground">
-                Odnotuj poruszone tematy zgłoszeń.
-              </p>
             </div>
 
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => {}}
-              className="shrink-0 gap-2"
-            >
-              <Plus className="size-4" />
-              Dodaj temat
-            </Button>
+            <p className="max-w-xl text-[13px] leading-5 text-muted-foreground">
+              Odnotuj tematy poruszone podczas kontaktu z użytkownikiem.
+            </p>
           </div>
+
+          <Button
+            type="button"
+            onClick={() => {}}
+            className="h-9 shrink-0 gap-2 rounded-lg px-3.5 text-[13px] font-medium transition-colors motion-reduce:transition-none"
+          >
+            <Plus className="size-4" />
+            Dodaj temat
+          </Button>
         </header>
         {/* Filters */}
 

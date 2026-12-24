@@ -6,6 +6,7 @@ import { FormProvider, useForm } from "react-hook-form";
 import type { AxiosError } from "axios";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { Button } from "../../../../components/ui/button";
 import { useAddArticle } from "../../../../hooks/articles/actions/add";
 import { useFindCategoriesByProductQuery } from "../../../../hooks/product-categories/queries/use-product-categories.queries";
 import { useFindProductsQuery } from "../../../../hooks/products/queries/use-products.queries";
@@ -99,55 +100,54 @@ export function NewArticlePage() {
       {/* ============================================================
           PAGE HEADER
       ============================================================ */}
-      <header className="mb-7">
-        <div className="flex items-end justify-between gap-6">
-          <div className="min-w-0">
-            <div className="flex items-center gap-3">
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border bg-card">
-                <FilePlus2 className="size-5 text-muted-foreground" />
-              </div>
-
-              <div>
-                <h1 className="text-2xl font-semibold tracking-tight">
-                  Nowy artykuł
-                </h1>
-
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Utwórz nowy artykuł i przygotuj odpowiedź dla użytkowników.
-                </p>
-              </div>
+      {/* Page header */}
+      <header className="mb-7 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2.5">
+            <div className="flex size-8.5 shrink-0 items-center justify-center rounded-lg border border-primary/10 bg-primary/5 text-primary">
+              <FilePlus2
+                aria-hidden="true"
+                className="size-4"
+                strokeWidth={1.7}
+              />
             </div>
+
+            <h1 className="text-xl font-semibold tracking-tight text-foreground">
+              Nowy artykuł
+            </h1>
           </div>
 
-          {/* ========================================================
-              DESKTOP HEADER ACTIONS
-          ======================================================== */}
-          <div className="hidden shrink-0 items-center gap-2 sm:flex">
-            <button
-              type="button"
-              onClick={() => {}}
-              disabled={isAddPending}
-              className="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg border bg-background px-4 text-sm font-medium shadow-sm transition-all hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50"
-            >
-              Anuluj
-            </button>
+          <p className="max-w-xl text-[13px] leading-5 text-muted-foreground">
+            Uzupełnij dane i treść nowego artykułu.
+          </p>
+        </div>
 
-            <button
-              type="button"
-              onClick={handleSubmit}
-              disabled={isAddPending}
-              className="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground shadow-sm transition-all hover:bg-primary/90 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50"
-            >
-              {isAddPending ? (
-                <>
-                  <Loader className="size-4 animate-spin" />
-                  Zapisuję...
-                </>
-              ) : (
-                "Zapisz artykuł"
-              )}
-            </button>
-          </div>
+        <div className="hidden shrink-0 items-center gap-2 sm:flex">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => navigate(-1)}
+            disabled={isAddPending}
+            className="h-9 shrink-0 rounded-lg px-3.5 text-[13px] font-medium transition-colors motion-reduce:transition-none"
+          >
+            Anuluj
+          </Button>
+
+          <Button
+            type="button"
+            onClick={handleSubmit}
+            disabled={isAddPending}
+            className="h-9 shrink-0 gap-2 rounded-lg px-3.5 text-[13px] font-medium transition-colors motion-reduce:transition-none"
+          >
+            {isAddPending ? (
+              <>
+                <Loader className="size-4 animate-spin" />
+                Zapisuję...
+              </>
+            ) : (
+              "Zapisz artykuł"
+            )}
+          </Button>
         </div>
       </header>
 

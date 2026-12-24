@@ -26,6 +26,7 @@ import {
   Search,
   Star,
   X,
+  Zap,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -271,25 +272,31 @@ export function DraftArticlesPage() {
   return (
     <div className="space-y-4">
       {/* Page header */}
-      <section className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
-        <div className="min-w-0 space-y-1.5">
-          <h1 className="text-[22px] font-semibold tracking-[-0.035em] sm:text-2xl">
-            Nowe artykuły
-          </h1>
+      <header className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2.5">
+            <div className="flex size-8.5 shrink-0 items-center justify-center rounded-lg border border-primary/10 bg-primary/5 text-primary">
+              <Zap aria-hidden="true" className="size-4" strokeWidth={1.7} />
+            </div>
 
-          <p className="text-[13px] leading-relaxed text-muted-foreground">
-            Przeglądaj i edytuj wpisy przed publikacją.
+            <h1 className="text-xl font-semibold tracking-tight text-foreground">
+              Nowe artykuły
+            </h1>
+          </div>
+
+          <p className="max-w-xl text-[13px] leading-5 text-muted-foreground">
+            Wpisy oczekujące na publikację lub wymagające poprawek.
           </p>
         </div>
 
         <Button
           onClick={() => navigate("/articles/new")}
-          className="h-10 shrink-0 gap-2 rounded-lg px-4 text-[13px] shadow-sm"
+          className="h-9 shrink-0 gap-2 rounded-lg px-3.5 text-[13px] font-medium transition-colors motion-reduce:transition-none"
         >
           <Plus className="size-4" />
           Dodaj artykuł
         </Button>
-      </section>
+      </header>
 
       {/* Results summary + top pagination */}
       {!isArticlesLoading && pagination && pagination.total > 0 && (

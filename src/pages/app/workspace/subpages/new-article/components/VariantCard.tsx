@@ -53,7 +53,7 @@ export const VariantCard = () => {
                 />
               </FormControl>
 
-              <FormMessage />
+              <FormMessage className="text-xs text-primary" />
             </FormItem>
           )}
         />
@@ -76,7 +76,7 @@ export const VariantCard = () => {
                 />
               </FormControl>
 
-              <FormMessage />
+              <FormMessage className="text-xs text-primary" />
             </FormItem>
           )}
         />

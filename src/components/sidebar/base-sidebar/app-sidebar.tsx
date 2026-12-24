@@ -25,7 +25,6 @@ import {
   CalendarClock,
   ChartNoAxesCombined,
   CircleQuestionMark,
-  FilePlus,
   Layers2,
   LayoutDashboard,
   Link,
@@ -39,6 +38,7 @@ import {
   Settings,
   Smile,
   TerminalIcon,
+  Zap,
 } from "lucide-react";
 
 import type { AuthUserData } from "../../../services/auth/auth.types";
@@ -81,7 +81,7 @@ const data = {
     {
       title: "Nowe artykuły",
       url: "/draft-articles",
-      icon: <FilePlus />,
+      icon: <Zap />,
     },
     {
       title: "Weryfikacja okresowa",
