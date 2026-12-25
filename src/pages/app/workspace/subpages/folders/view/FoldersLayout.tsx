@@ -1,4 +1,4 @@
-import { FolderCog, LayoutDashboard } from "lucide-react";
+import { FolderCog } from "lucide-react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { PageContainer } from "../../../../../../components/shared/PageContainer";
 import { TopBar } from "../../../../../../components/topbar/workspace-topbar";
@@ -15,28 +15,20 @@ export const FoldersLayout = () => {
   return (
     <>
       <TopBar
-        rootBreadcrumb={{
-          label: "Tablica",
-          href: `/workspace/${workspace.id}`,
-          icon: LayoutDashboard,
-          iconClassName: "text-muted-foreground",
-        }}
         breadcrumbs={[
           {
-            label: "Zarządzanie folderami",
+            label: "Zarządzanie obszarami",
             icon: FolderCog,
             iconClassName: "text-amber-500",
           },
         ]}
-        containerVariant="wide"
+        containerVariant="extraWide"
         onBack={() => navigate(-1)}
         workspaceId={workspace.id}
       />
 
-      <PageContainer variant="wide">
-        <div className="px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
-          <Folders folderModal={folderModal} />
-        </div>
+      <PageContainer variant="extraWide">
+        <Folders folderModal={folderModal} />
       </PageContainer>
 
       <ModalsSection

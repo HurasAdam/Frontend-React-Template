@@ -1,5 +1,17 @@
+/**
+ * @copyright 2026 Adam Huras
+ * @license Apache-2.0
+ */
+
 import { cn } from "@/lib/utils";
-import { ArrowLeft, Menu, Settings, type LucideIcon } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowUpLeft,
+  ChevronRight,
+  Menu,
+  type LucideIcon,
+} from "lucide-react";
+import { Fragment } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import {
@@ -25,12 +37,9 @@ type BreadcrumbItemData = {
 
 type TopBarProps = {
   breadcrumbs: BreadcrumbItemData[];
-
   rootBreadcrumb?: BreadcrumbItemData;
-
   onBack?: () => void;
   onToggleMobileSidebar?: () => void;
-  workspaceId?: string;
   containerVariant?: PageContainerVariant;
 };
 
@@ -39,8 +48,7 @@ export function TopBar({
   rootBreadcrumb,
   onBack,
   onToggleMobileSidebar,
-  workspaceId,
-  containerVariant = "default",
+  containerVariant = "extraWide",
 }: TopBarProps) {
   const navigate = useNavigate();
 
@@ -49,26 +57,24 @@ export function TopBar({
     : breadcrumbs;
 
   return (
-    <header className="sticky top-0 z-30 w-full border-b border-border bg-card/95 backdrop-blur-md">
+    <header className="sticky top-0 z-30 w-full shrink-0 border-b border-border/40 bg-background/90 backdrop-blur-xl">
       <PageContainer variant={containerVariant}>
-        <div className="flex min-h-[76px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
-          {/* Left */}
-          <div className="flex min-w-0 flex-1 items-center gap-3.5">
+        <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6">
+          {/* Left navigation */}
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
             {onToggleMobileSidebar && (
               <button
                 type="button"
                 onClick={onToggleMobileSidebar}
+                aria-label="Otwórz menu biblioteki"
                 className={cn(
-                  "flex size-9 shrink-0 items-center justify-center rounded-lg",
-                  "border border-border bg-background",
+                  "flex size-9 shrink-0 items-center justify-center rounded-lg lg:hidden",
                   "text-muted-foreground transition-colors",
-                  "hover:bg-accent hover:text-foreground",
+                  "hover:bg-muted hover:text-foreground",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
-                  "lg:hidden",
                 )}
-                aria-label="Otwórz menu"
               >
-                <Menu className="size-4" />
+                <Menu className="size-[19px]" strokeWidth={1.8} />
               </button>
             )}
 
@@ -77,67 +83,58 @@ export function TopBar({
                 <button
                   type="button"
                   onClick={onBack}
+                  aria-label="Wróć do poprzedniej strony"
+                  title="Wróć"
                   className={cn(
-                    "group flex size-9 shrink-0 items-center justify-center rounded-lg",
-                    "border border-border bg-background",
+                    "flex size-9 shrink-0 items-center justify-center rounded-lg",
                     "text-muted-foreground transition-colors",
-                    "hover:bg-accent hover:text-foreground",
+                    "hover:bg-muted hover:text-foreground",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
                   )}
-                  aria-label="Wróć"
-                  title="Wróć"
                 >
-                  <ArrowLeft className="size-4 transition-transform duration-150 group-hover:-translate-x-0.5" />
+                  <ArrowLeft className="size-[18px]" strokeWidth={1.8} />
                 </button>
 
-                <div className="h-5 w-px shrink-0 bg-border" />
+                <div className="h-5 w-px shrink-0 bg-border/70" />
               </>
             )}
 
             {/* Breadcrumbs */}
-            <div className="min-w-0 flex-1 overflow-hidden">
+            <div className="min-w-0 overflow-hidden">
               <Breadcrumb>
-                <BreadcrumbList className="min-w-0 flex-nowrap">
+                <BreadcrumbList className="flex-nowrap gap-1.5">
                   {allBreadcrumbs.map((breadcrumb, index) => {
                     const isLast = index === allBreadcrumbs.length - 1;
                     const Icon = breadcrumb.icon;
 
                     return (
-                      <div
-                        key={`${breadcrumb.label}-${index}`}
-                        className="flex min-w-0 items-center"
-                      >
+                      <Fragment key={`${breadcrumb.label}-${index}`}>
                         {index > 0 && (
-                          <BreadcrumbSeparator className="mx-1.5 shrink-0">
-                            <span
-                              aria-hidden="true"
-                              className="block size-1 rounded-full bg-muted-foreground/50"
-                            />
+                          <BreadcrumbSeparator className="shrink-0 text-muted-foreground/40 [&>svg]:size-3.5">
+                            <ChevronRight strokeWidth={1.8} />
                           </BreadcrumbSeparator>
                         )}
 
                         <BreadcrumbItem
-                          className={cn(
-                            "min-w-0",
-                            isLast && "flex-1 overflow-hidden",
-                          )}
+                          className={cn("min-w-0", isLast && "overflow-hidden")}
                         >
                           {breadcrumb.href && !isLast ? (
                             <BreadcrumbLink asChild>
                               <Link
                                 to={breadcrumb.href}
                                 className={cn(
-                                  "flex max-w-[220px] items-center gap-1.5 truncate",
-                                  "sm:max-w-[300px] lg:max-w-[360px]",
+                                  "flex min-w-0 items-center gap-2 rounded-sm",
+                                  "text-sm font-medium text-muted-foreground",
+                                  "transition-colors hover:text-foreground",
                                 )}
                               >
                                 {Icon && (
                                   <Icon
                                     className={cn(
-                                      "size-3.5 shrink-0",
-                                      breadcrumb.iconClassName ??
-                                        "text-muted-foreground",
+                                      "size-4 shrink-0",
+                                      breadcrumb.iconClassName,
                                     )}
+                                    strokeWidth={1.8}
                                   />
                                 )}
 
@@ -149,31 +146,28 @@ export function TopBar({
                           ) : (
                             <BreadcrumbPage
                               className={cn(
-                                "flex min-w-0 items-center gap-1.5",
-                                "max-w-[280px] truncate",
-                                "sm:max-w-[420px]",
-                                "lg:max-w-[600px]",
-                                "font-medium",
+                                "flex min-w-0 items-center gap-2",
+                                "truncate text-sm font-semibold text-foreground",
                               )}
                               title={breadcrumb.label}
                             >
                               {Icon && (
                                 <Icon
                                   className={cn(
-                                    "size-3.5 shrink-0",
-                                    breadcrumb.iconClassName ??
-                                      "text-muted-foreground",
+                                    "size-4 shrink-0 text-muted-foreground",
+                                    breadcrumb.iconClassName,
                                   )}
+                                  strokeWidth={1.8}
                                 />
                               )}
 
-                              <span className="min-w-0 truncate">
+                              <span className="truncate">
                                 {breadcrumb.label}
                               </span>
                             </BreadcrumbPage>
                           )}
                         </BreadcrumbItem>
-                      </div>
+                      </Fragment>
                     );
                   })}
                 </BreadcrumbList>
@@ -181,38 +175,23 @@ export function TopBar({
             </div>
           </div>
 
-          {/* Right */}
-          <div className="flex shrink-0 items-center gap-3">
+          {/* Back to knowledge base */}
+          <div className="flex shrink-0 items-center">
             <button
               type="button"
               onClick={() => navigate("/")}
               className={cn(
-                "inline-flex h-9 items-center justify-center rounded-md px-3",
-                "border border-border bg-background",
-                "text-sm font-medium text-muted-foreground",
-                "shadow-sm transition-colors",
-                "hover:bg-accent hover:text-foreground",
+                "inline-flex h-9 items-center gap-2 rounded-lg px-2.5",
+                "text-[13px] font-medium text-muted-foreground",
+                "transition-colors hover:bg-muted hover:text-foreground",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
               )}
             >
-              Powrót do BW
-            </button>
+              <ArrowUpLeft className="size-[17px] shrink-0" strokeWidth={1.8} />
 
-            <div className="mx-1 h-5 w-px bg-border" />
+              <span className="hidden sm:inline">Powrót do Bazy wiedzy</span>
 
-            <button
-              onClick={() => navigate(`/workspace/${workspaceId}/settings`)}
-              type="button"
-              className={cn(
-                "flex size-9 items-center justify-center rounded-md",
-                "text-muted-foreground transition-colors",
-                "hover:bg-accent hover:text-foreground",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
-              )}
-              aria-label="Ustawienia"
-              title="Ustawienia"
-            >
-              <Settings className="size-4" />
+              <span className="sm:hidden">Baza wiedzy</span>
             </button>
           </div>
         </div>

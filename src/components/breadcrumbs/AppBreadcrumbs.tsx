@@ -74,10 +74,55 @@ const breadcrumbRoutes: BreadcrumbRoute[] = [
     path: "/important-links",
     breadcrumbs: [{ label: "Przydatne linki", path: "/important-links" }],
   },
+
+  {
+    path: "/faqs",
+    breadcrumbs: [{ label: "Sekcje FAQ", path: "/faqs" }],
+  },
+  {
+    path: "/my-workspaces",
+    breadcrumbs: [{ label: "Moje kolekcje", path: "/my-workspaces" }],
+  },
+
+  {
+    path: "/jst-projects",
+    breadcrumbs: [{ label: "Projekty JST", path: "/jst-projects" }],
+  },
+
+  {
+    path: "/jst-projects/:projectId/details",
+    breadcrumbs: [
+      { label: "Projekty JST", path: "/jst-projects" },
+      { label: "Szczegóły projektu", path: "" },
+    ],
+  },
+
+  {
+    path: "/departments",
+    breadcrumbs: [{ label: "Działy & kontakty", path: "/departments" }],
+  },
+
+  {
+    path: "/faqs/:faqId",
+    breadcrumbs: [
+      { label: "Sekcje FAQ", path: "/faqs" },
+      { label: "Szczegóły FAQ", path: "" },
+    ],
+  },
+
+  {
+    path: "/faqs/:faqId/settings",
+    breadcrumbs: [
+      { label: "Sekcje FAQ", path: "/faqs" },
+      { label: "Szczegóły FAQ", path: "" },
+      { label: "Ustawienia", path: "" },
+    ],
+  },
+
   {
     path: "/register-activity",
     breadcrumbs: [
-      { label: "Rejestracja aktywności", path: "/register-activity" },
+      { label: "Rejestracja zgłoszeń", path: "/register-activity" },
     ],
   },
   {

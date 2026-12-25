@@ -64,7 +64,7 @@ const data = {
     { title: "Sekcje FAQ", url: "/faqs", icon: <BookOpen /> },
     { title: "Przydatne linki", url: "/important-links", icon: <Link /> },
     {
-      title: "Rejestr tematów",
+      title: "Rejestr zgłoszeń",
       url: "/register-activity",
       icon: <NotepadText />,
     },
@@ -110,7 +110,7 @@ export function AppSidebar({ user, ...props }: IProps) {
   return (
     <Sidebar
       collapsible="icon"
-      className="overflow-hidden border-r bg-sidebar/80 backdrop-blur"
+      className="overflow-hidden border-border/70 border-r bg-sidebar backdrop-blur"
       {...props}
     >
       {/* HEADER */}

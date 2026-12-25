@@ -31,6 +31,7 @@ import { UserFaqSettingsLayout } from "../../pages/app/faq-settings/view/UserFaq
 import { UserFaqsLayout } from "../../pages/app/faqs/view/UserFaqsLayout";
 import { UsefulLinksLayout } from "../../pages/app/important-links/views/UsefulLinksLayout";
 
+import { DepartmentsLayout } from "../../pages/app/departments/view/DepartmentsLayout";
 import { ProjectDetailsLayout } from "../../pages/app/jst-project-details/view/ProjectDetailsLayout";
 import { ProjectsLayout } from "../../pages/app/jst-projects/view/ProjectsLayout";
 import { MyWorkspacesLayout } from "../../pages/app/my-workspaces/view/MyWorkspacesLayout";
@@ -41,10 +42,12 @@ import { ReviewScheduledArticlesLayout } from "../../pages/app/review-scheduled-
 import { SettingsLayout as AppSettingsLayout } from "../../pages/app/settings/view/SettingsLayout";
 import { SettingsPage } from "../../pages/app/settings/view/SettingsPage";
 import { UserLabelsLayout } from "../../pages/app/user-labels/view/UserLabelsLayout";
+import { ActivityLayout } from "../../pages/app/workspace/subpages/activity-logs/view/ActivityLayout";
 import WorkspaceArticleLayout from "../../pages/app/workspace/subpages/article/view/WorkspaceArticleLayout";
 import { FolderLayout } from "../../pages/app/workspace/subpages/folder/view/FolderLayout";
 import { FoldersLayout } from "../../pages/app/workspace/subpages/folders/view/FoldersLayout";
 import { HomeLayout } from "../../pages/app/workspace/subpages/home/view/HomeLayout";
+import { LabelsLayout } from "../../pages/app/workspace/subpages/labels/view/LabelsLayout";
 import { MembersLayout } from "../../pages/app/workspace/subpages/members/view/MembersLayout";
 import { NewWorkspaceArticleLayout } from "../../pages/app/workspace/subpages/new-article/view/NewWorkspaceArticleLayout";
 import { SettingsLayout } from "../../pages/app/workspace/subpages/settings/view/SettingsLayout";
@@ -100,6 +103,7 @@ export const AppRoutes = () => {
             />
 
             <Route path="/jst-projects" element={<ProjectsLayout />} />
+            <Route path="/departments" element={<DepartmentsLayout />} />
             <Route
               path="/jst-projects/:id/details"
               element={<ProjectDetailsLayout />}
@@ -117,6 +121,8 @@ export const AppRoutes = () => {
 
               <Route path="members" element={<MembersLayout />} />
               <Route path="folders" element={<FoldersLayout />} />
+              <Route path="labels" element={<LabelsLayout />} />
+              <Route path="activity" element={<ActivityLayout />} />
               <Route path="folders/:folderId" element={<FolderLayout />} />
               <Route
                 path="articles/:articleId"

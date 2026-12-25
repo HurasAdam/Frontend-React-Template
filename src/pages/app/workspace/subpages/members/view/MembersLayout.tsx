@@ -1,43 +1,37 @@
-import { LayoutDashboard, Users } from "lucide-react";
+/**
+ * @copyright 2026 Adam Huras
+ * @license Apache-2.0
+ */
 
-import { useNavigate, useOutletContext } from "react-router-dom";
+import { Users } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+
 import { PageContainer } from "../../../../../../components/shared/PageContainer";
 import { TopBar } from "../../../../../../components/topbar/workspace-topbar";
-import type { WorkspaceContext } from "../../settings/view/Settings";
+
 import { Members } from "./Members";
 
 export const MembersLayout = () => {
-  const { workspace } = useOutletContext<WorkspaceContext>();
   const navigate = useNavigate();
-  const handleAddMember = () => {
-    // otwarcie modala
-  };
 
   return (
     <>
       <TopBar
-        rootBreadcrumb={{
-          label: "Tablica",
-          href: `/workspace/${workspace.id}`,
-          icon: LayoutDashboard,
-          iconClassName: "text-muted-foreground",
-        }}
+        containerVariant="wide"
         breadcrumbs={[
           {
-            label: "Zarządzanie członkami",
+            label: "Członkowie",
             icon: Users,
-            iconClassName: "text-blue-500",
           },
         ]}
-        containerVariant="wide"
-        onBack={() => navigate(`/workspace/${workspace.id}`)}
-        workspaceId={workspace.id}
+        onBack={() => navigate(-1)}
       />
+
       <PageContainer variant="wide">
-        <div className="space-y-8 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-          <Members />
-        </div>
+        <Members />
       </PageContainer>
     </>
   );
 };
+
+export default MembersLayout;
