@@ -15,6 +15,7 @@ export interface IWorkspaceInfo {
   description: string;
   labelColor: string;
   iconKey: string;
+  emoji: string;
 }
 
 export type WorkspaceContext = {

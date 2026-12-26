@@ -117,13 +117,9 @@ export const AppRoutes = () => {
         <Route element={<ProtectedRoute />}>
           <Route element={<WorkspaceRoute />}>
             <Route path="/workspace/:id" element={<WorkspaceLayout />}>
-              <Route index element={<HomeLayout />} />
+              <Route index element={<Navigate to="articles" replace />} />
+              <Route path="articles" element={<HomeLayout />} />
 
-              <Route path="members" element={<MembersLayout />} />
-              <Route path="folders" element={<FoldersLayout />} />
-              <Route path="labels" element={<LabelsLayout />} />
-              <Route path="activity" element={<ActivityLayout />} />
-              <Route path="folders/:folderId" element={<FolderLayout />} />
               <Route
                 path="articles/:articleId"
                 element={<WorkspaceArticleLayout />}
@@ -132,6 +128,13 @@ export const AppRoutes = () => {
                 path="articles/new"
                 element={<NewWorkspaceArticleLayout />}
               />
+
+              <Route path="members" element={<MembersLayout />} />
+              <Route path="folders" element={<FoldersLayout />} />
+              <Route path="labels" element={<LabelsLayout />} />
+              <Route path="activity" element={<ActivityLayout />} />
+              <Route path="folders/:folderId" element={<FolderLayout />} />
+
               <Route path="settings" element={<SettingsLayout />} />
             </Route>
           </Route>

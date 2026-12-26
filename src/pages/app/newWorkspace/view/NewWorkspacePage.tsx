@@ -1,47 +1,65 @@
+/**
+ * @copyright 2026 Adam Huras
+ * @license Apache-2.0
+ */
+
 import { Check, FolderPlus } from "lucide-react";
 import { useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+
+import { EmojiPickerTrigger } from "@/components/shared/emoji-picker";
 import { Button } from "../../../../components/ui/button";
 import { Input } from "../../../../components/ui/input";
 import { Textarea } from "../../../../components/ui/textarea";
+
 import { workspaceIconOptions } from "../../../../constants/workspace-icons";
 import { useFindWorkspaceCandidatesQuery } from "../../../../hooks/users/queries/use-users.queries";
 import { useAddWorkspaceMutation } from "../../../../hooks/workspaces/mutations/use-workspace.mutations";
+import { useTheme } from "../../../../providers/theme.provider";
 
-type PermissionDTO = {
-  key: string;
-  label: string;
-  category: string;
+type CreateWorkspaceForm = {
+  name: string;
   description: string;
+  labelColor: string;
+  iconKey: string;
+  emoji: string;
+  members: string[];
 };
 
 export const colorOptions = [
-  "#4F46E5", // indigo (core system)
-  "#1D4ED8", // deep blue (strong, distinct from indigo)
-
-  "#06B6D4", // cyan (cool accent, separated hue family)
-
-  "#10B981", // emerald (primary green - calm, premium)
-  "#16A34A", // green (darker, clearly distinct from emerald)
-  "#84CC16", // lime (warm green accent, different direction)
-
-  "#F59E0B", // amber (premium warning/warm)
-  "#F97316", // orange (strong warm accent)
-
-  "#EF4444", // red (error / critical)
-  "#E11D48", // rose-red (warmer red family, not identical)
-
-  "#A855F7", // purple (creative/admin)
-  "#7C3AED", // deep violet (distinct purple variant)
-
-  "#0F766E", // teal (ciemny morski)
-  "#8B5CF6", // lavender (jaśniejszy fiolet)
-  "#C2410C", // burnt orange (ceglasty pomarańcz)
-  "#9F1239", // burgundy
+  "#4F46E5",
+  "#1D4ED8",
+  "#06B6D4",
+  "#10B981",
+  "#16A34A",
+  "#84CC16",
+  "#F59E0B",
+  "#F97316",
+  "#EF4444",
+  "#E11D48",
+  "#A855F7",
+  "#7C3AED",
+  "#0F766E",
+  "#8B5CF6",
+  "#C2410C",
+  "#9F1239",
 ];
 
 export const NewWorkspacePage = ({ onClose }) => {
+  const { theme } = useTheme();
+
+  const form = useForm<CreateWorkspaceForm>({
+    defaultValues: {
+      name: "",
+      description: "",
+      labelColor: "#3b82f6",
+      iconKey: "Shield",
+      emoji: "📚",
+      members: [],
+    },
+  });
+
   const toggleMember = (id: string) => {
     const current = form.getValues("members");
 
@@ -50,23 +68,6 @@ export const NewWorkspacePage = ({ onClose }) => {
       current.includes(id) ? current.filter((x) => x !== id) : [...current, id],
     );
   };
-
-  type CreateWorkspaceForm = {
-    name: string;
-    description: string;
-    labelColor: string;
-    iconKey: string;
-    members: string[];
-  };
-  const form = useForm<CreateWorkspaceForm>({
-    defaultValues: {
-      name: "",
-      description: "",
-      labelColor: "#3b82f6",
-      iconKey: "Shield",
-      members: [],
-    },
-  });
 
   const { data: usersList } = useFindWorkspaceCandidatesQuery();
 
@@ -90,6 +91,8 @@ export const NewWorkspacePage = ({ onClose }) => {
     });
   };
 
+  const name = form.watch("name");
+
   const canCreate = useMemo(() => name.trim().length > 2, [name]);
 
   return (
@@ -98,7 +101,6 @@ export const NewWorkspacePage = ({ onClose }) => {
       className="min-h-screen bg-background"
     >
       <div className="mx-auto w-full">
-        {/* HEADER */}
         {/* HEADER */}
         <header className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div className="space-y-1">
@@ -121,6 +123,7 @@ export const NewWorkspacePage = ({ onClose }) => {
             </p>
           </div>
         </header>
+
         {/* BASIC */}
         <Section title="Podstawowe informacje">
           <Card>
@@ -142,7 +145,7 @@ export const NewWorkspacePage = ({ onClose }) => {
               title="Kolor etykiety"
               description="Wybierz kolor"
               right={
-                <div className="grid grid-cols-8 gap-2 w-[330px]">
+                <div className="grid w-[330px] grid-cols-8 gap-2">
                   {colorOptions.map((c) => {
                     const active = form.watch("labelColor") === c;
 
@@ -152,14 +155,14 @@ export const NewWorkspacePage = ({ onClose }) => {
                         type="button"
                         onClick={() => form.setValue("labelColor", c)}
                         className={`
-              w-7.5 h-7.5 rounded-md border flex items-center justify-center
-              transition
-              ${
-                active
-                  ? "ring-2 ring-primary border-primary scale-105"
-                  : "hover:scale-105"
-              }
-            `}
+                          flex h-7.5 w-7.5 items-center justify-center rounded-md
+                          border transition
+                          ${
+                            active
+                              ? "scale-105 border-primary ring-2 ring-primary"
+                              : "hover:scale-105"
+                          }
+                        `}
                         style={{ backgroundColor: c }}
                       >
                         {active && (
@@ -174,12 +177,34 @@ export const NewWorkspacePage = ({ onClose }) => {
 
             <Divider />
 
+            {/* EMOJI */}
+            <Row
+              title="Emoji"
+              description="Wybierz emoji reprezentujące kolekcję"
+              right={
+                <div className="flex w-[330px] justify-end">
+                  <EmojiPickerTrigger
+                    theme={theme === "light" ? "light" : "dark"}
+                    value={form.watch("emoji")}
+                    onChange={(emoji) =>
+                      form.setValue("emoji", emoji, {
+                        shouldDirty: true,
+                        shouldValidate: true,
+                      })
+                    }
+                  />
+                </div>
+              }
+            />
+
+            <Divider />
+
             {/* ICON */}
             <Row
               title="Ikona"
               description="Wybierz ikonę"
               right={
-                <div className="grid grid-cols-8 gap-2 w-[330px]">
+                <div className="grid w-[330px] grid-cols-8 gap-2">
                   {workspaceIconOptions.map(({ name, icon: Icon }) => {
                     const active = form.watch("iconKey") === name;
 
@@ -189,11 +214,11 @@ export const NewWorkspacePage = ({ onClose }) => {
                         key={name}
                         onClick={() => form.setValue("iconKey", name)}
                         className={`
-                          w-9 h-9 rounded-md border flex items-center justify-center
-                          transition
+                          flex h-9 w-9 items-center justify-center rounded-md
+                          border transition
                           ${
                             active
-                              ? "bg-primary/10 border-primary text-primary"
+                              ? "border-primary bg-primary/10 text-primary"
                               : "hover:bg-muted"
                           }
                         `}
@@ -205,20 +230,23 @@ export const NewWorkspacePage = ({ onClose }) => {
                 </div>
               }
             />
+
             <Divider />
+
+            {/* DESCRIPTION */}
             <div className="flex px-6 py-4">
               <div className="w-[70%] pr-6">
                 <p className="text-sm font-medium">Opis</p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Dodaj krótki opis(opcjonalne)
+                  Dodaj krótki opis (opcjonalne)
                 </p>
               </div>
 
-              <div className="w-[33%] flex justify-end">
+              <div className="flex w-[33%] justify-end">
                 <Textarea
                   {...form.register("description")}
-                  placeholder="krótki opis..."
-                  className="w-full min-h-28 resize-none"
+                  placeholder="Krótki opis..."
+                  className="min-h-28 w-full resize-none"
                 />
               </div>
             </div>
@@ -228,10 +256,10 @@ export const NewWorkspacePage = ({ onClose }) => {
         {/* MEMBERS */}
         <Section title="Członkowie kolekcji">
           <Card>
-            <div className="px-6 py-4 border-b bg-muted/30">
+            <div className="border-b bg-muted/30 px-6 py-4">
               <p className="text-sm font-medium">Dodaj użytkowników</p>
 
-              <p className="text-xs text-muted-foreground mt-1">
+              <p className="mt-1 text-xs text-muted-foreground">
                 Wybierz osoby, które będą miały dostęp do kolekcji
               </p>
             </div>
@@ -239,21 +267,10 @@ export const NewWorkspacePage = ({ onClose }) => {
             {usersList?.map((user) => (
               <div
                 key={user.id}
-                className="
-      flex items-center justify-between
-      px-6 py-4
-      border-b last:border-none
-    "
+                className="flex items-center justify-between border-b px-6 py-4 last:border-none"
               >
                 <div className="flex items-center gap-3">
-                  <div
-                    className="
-          w-9 h-9 rounded-full
-          bg-primary/10 text-primary
-          flex items-center justify-center
-          text-sm font-medium
-        "
-                  >
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-sm font-medium text-primary">
                     {user.name[0].toUpperCase()}
                   </div>
 
@@ -272,15 +289,14 @@ export const NewWorkspacePage = ({ onClose }) => {
                   type="button"
                   onClick={() => toggleMember(user.id)}
                   className={`
-    w-7 h-7 rounded-md border
-    flex items-center justify-center
-    transition
-    ${
-      form.watch("members").includes(user.id)
-        ? "bg-primary/10 border-primary text-primary"
-        : "hover:bg-muted"
-    }
-  `}
+                    flex h-7 w-7 items-center justify-center rounded-md
+                    border transition
+                    ${
+                      form.watch("members").includes(user.id)
+                        ? "border-primary bg-primary/10 text-primary"
+                        : "hover:bg-muted"
+                    }
+                  `}
                 >
                   {form.watch("members").includes(user.id) && (
                     <Check size={14} />
@@ -292,11 +308,14 @@ export const NewWorkspacePage = ({ onClose }) => {
         </Section>
 
         {/* ACTIONS */}
-        <div className="flex justify-end gap-3 mt-10">
-          <Button variant="secondary" onClick={onClose}>
+        <div className="mt-10 flex justify-end gap-3">
+          <Button type="button" variant="secondary" onClick={onClose}>
             Anuluj
           </Button>
-          <Button type="submit">Utwórz rolę</Button>
+
+          <Button type="submit" disabled={!canCreate}>
+            Utwórz rolę
+          </Button>
         </div>
       </div>
     </form>
@@ -307,7 +326,7 @@ export const NewWorkspacePage = ({ onClose }) => {
 
 const Section = ({ title, children }) => (
   <div className="mb-10">
-    <h2 className="text-xs uppercase tracking-wide text-muted-foreground mb-3">
+    <h2 className="mb-3 text-xs uppercase tracking-wide text-muted-foreground">
       {title}
     </h2>
     {children}
@@ -315,20 +334,20 @@ const Section = ({ title, children }) => (
 );
 
 const Card = ({ children }) => (
-  <div className="rounded-xl border bg-card overflow-hidden shadow-sm">
+  <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
     {children}
   </div>
 );
 
 const Row = ({ title, description, right }) => (
   <div className="flex items-center px-6 py-4">
-    <div className="w-[60%]  pr-6">
+    <div className="w-[60%] pr-6">
       <p className="text-sm font-medium">{title}</p>
-      <p className="text-xs text-muted-foreground mt-1">{description}</p>
+      <p className="mt-1 text-xs text-muted-foreground">{description}</p>
     </div>
 
-    <div className="w-[40%] flex justify-end">{right}</div>
+    <div className="flex w-[40%] justify-end">{right}</div>
   </div>
 );
 
-const Divider = () => <div className="h-px bg-border mx-6" />;
+const Divider = () => <div className="mx-6 h-px bg-border" />;

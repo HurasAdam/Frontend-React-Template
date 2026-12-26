@@ -1,10 +1,11 @@
 import { cn, getInitials } from "@/lib/utils";
 import {
-  ArrowLeft,
+  ArrowLeftFromLine,
   Bookmark,
   BookOpen,
   FolderCog,
   History,
+  Newspaper,
   Settings,
   Users,
 } from "lucide-react";
@@ -13,7 +14,6 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import type { IWorkspaceInfo } from "../../../pages/app/workspace/subpages/settings/view/Settings";
 import type { AuthUserData } from "../../../services/auth/auth.types";
 import type { IFolder } from "../../../services/workspace-folders/types";
-import { WorkspaceSwitcher } from "../workspace-switcher";
 
 type SidebarProps = {
   onClose: () => void;
@@ -34,16 +34,29 @@ export function Sidebar({
   const location = useLocation();
 
   const { id: workspaceId } = useParams<{ id: string }>();
+
   const basePath = `/workspace/${workspaceId}`;
+  const articlesPath = `${basePath}/articles`;
+  const foldersPath = `${basePath}/folders`;
+  const labelsPath = `${basePath}/labels`;
+  const membersPath = `${basePath}/members`;
+  const activityPath = `${basePath}/activity`;
+  const settingsPath = `${basePath}/settings`;
 
-  const isActive = (path: string) => {
-    if (path === basePath) {
-      return (
-        location.pathname === basePath || location.pathname === `${basePath}/`
-      );
-    }
+  const isActivePath = (path: string) => {
+    return (
+      location.pathname === path || location.pathname.startsWith(`${path}/`)
+    );
+  };
 
-    return location.pathname.startsWith(path);
+  // Artykuły są aktywne również podczas przeglądania szczegółów,
+  // ale nie podczas tworzenia nowego artykułu.
+  const isArticlesActive = () => {
+    return (
+      location.pathname === articlesPath ||
+      (location.pathname.startsWith(`${articlesPath}/`) &&
+        location.pathname !== `${articlesPath}/new`)
+    );
   };
 
   const navigateTo = (path: string) => {
@@ -54,35 +67,41 @@ export function Sidebar({
   const navigationItems = [
     {
       label: "Artykuły",
-      icon: BookOpen,
-      path: basePath,
+      icon: Newspaper,
+      path: articlesPath,
+      active: isArticlesActive(),
     },
     {
       label: "Obszary",
       icon: FolderCog,
-      path: `${basePath}/folders`,
+      path: foldersPath,
       count: folders.length,
+      active: isActivePath(foldersPath),
     },
     {
       label: "Etykiety",
       icon: Bookmark,
-      path: `${basePath}/labels`,
+      path: labelsPath,
+      active: isActivePath(labelsPath),
     },
     {
       label: "Członkowie",
       icon: Users,
-      path: `${basePath}/members`,
+      path: membersPath,
+      active: isActivePath(membersPath),
     },
     {
       label: "Aktywność",
       icon: History,
-      path: `${basePath}/activity`,
+      path: activityPath,
+      active: isActivePath(activityPath),
     },
   ];
 
+  const settingsActive = isActivePath(settingsPath);
+
   return (
     <>
-      {/* Mobile overlay */}
       {isMobileOpen && (
         <div
           className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[1px] lg:hidden"
@@ -107,34 +126,48 @@ export function Sidebar({
 
           <div className="min-w-0 flex-1">
             <p className="text-[13px] font-bold tracking-[-0.02em]">Kolekcje</p>
-
             <p className="mt-0.5 text-[10px] text-muted-foreground">
               Przestrzeń robocza
             </p>
           </div>
 
+          {/* Exit workspace module */}
           <button
             type="button"
             onClick={() => navigateTo("/articles")}
-            title="Powrót do bazy wiedzy"
+            title="Powrót do Bazy wiedzy"
+            aria-label="Powrót do Bazy wiedzy"
             className={cn(
               "flex size-8 shrink-0 items-center justify-center rounded-lg",
               "text-muted-foreground transition-colors",
               "hover:bg-muted hover:text-foreground",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
             )}
           >
-            <ArrowLeft size={15} />
+            <ArrowLeftFromLine size={17} strokeWidth={1.8} />
           </button>
         </div>
 
         {/* Current workspace */}
         <div className="shrink-0 px-4 pt-6">
-          <p className="mb-2 px-2 text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground/80">
+          <p className="mb-3 px-2 text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground/80">
             Aktualna kolekcja
           </p>
 
-          <div className="rounded-lg border border-border/70 bg-background px-2 py-2">
-            <WorkspaceSwitcher workspace={workspace} onClose={onClose} />
+          <div className="flex items-center gap-3 rounded-lg border border-border/70 bg-background p-3">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border/70 bg-muted text-xl">
+              {workspace.emoji || "📚"}
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[12px] font-semibold text-foreground">
+                {workspace.name}
+              </p>
+
+              <p className="mt-0.5 truncate text-[10px] text-muted-foreground">
+                Biblioteka
+              </p>
+            </div>
           </div>
         </div>
 
@@ -145,14 +178,13 @@ export function Sidebar({
           </p>
 
           <nav className="space-y-1">
-            {navigationItems.map(({ label, icon: Icon, path, count }) => {
-              const active = isActive(path);
-
-              return (
+            {navigationItems.map(
+              ({ label, icon: Icon, path, count, active }) => (
                 <button
                   key={path}
                   type="button"
                   onClick={() => navigateTo(path)}
+                  aria-current={active ? "page" : undefined}
                   className={cn(
                     "group relative flex h-10 w-full items-center gap-3 rounded-lg px-3",
                     "text-[12px] font-medium transition-colors",
@@ -182,8 +214,8 @@ export function Sidebar({
                     </span>
                   )}
                 </button>
-              );
-            })}
+              ),
+            )}
           </nav>
         </div>
 
@@ -193,11 +225,12 @@ export function Sidebar({
 
           <button
             type="button"
-            onClick={() => navigateTo(`${basePath}/settings`)}
+            onClick={() => navigateTo(settingsPath)}
+            aria-current={settingsActive ? "page" : undefined}
             className={cn(
               "flex h-10 w-full items-center gap-3 rounded-lg px-3",
               "text-[12px] font-medium transition-colors",
-              isActive(`${basePath}/settings`)
+              settingsActive
                 ? "bg-[#e95420]/[0.09] text-[#c74618] dark:text-[#ff916c]"
                 : "text-muted-foreground hover:bg-muted/65 hover:text-foreground",
             )}
@@ -216,7 +249,6 @@ export function Sidebar({
               <p className="truncate text-[11px] font-semibold">
                 {currentUser.name} {currentUser.surname}
               </p>
-
               <p className="truncate text-[10px] text-muted-foreground">
                 {currentUser.email}
               </p>

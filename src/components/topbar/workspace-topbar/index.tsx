@@ -6,13 +6,16 @@
 import { cn } from "@/lib/utils";
 import {
   ArrowLeft,
-  ArrowUpLeft,
+  ArrowLeftFromLine,
   ChevronRight,
+  History,
   Menu,
+  Plus,
+  Settings,
   type LucideIcon,
 } from "lucide-react";
 import { Fragment } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 
 import {
   Breadcrumb,
@@ -51,10 +54,19 @@ export function TopBar({
   containerVariant = "extraWide",
 }: TopBarProps) {
   const navigate = useNavigate();
+  const { id: workspaceId } = useParams<{ id: string }>();
 
   const allBreadcrumbs = rootBreadcrumb
     ? [rootBreadcrumb, ...breadcrumbs]
     : breadcrumbs;
+
+  const iconButtonClassName = cn(
+    "flex size-9 shrink-0 items-center justify-center rounded-xl",
+    "text-muted-foreground transition-all duration-200",
+    "hover:bg-muted hover:text-foreground",
+    "active:scale-95",
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+  );
 
   return (
     <header className="sticky top-0 z-30 w-full shrink-0 border-b border-border/40 bg-background/90 backdrop-blur-xl">
@@ -67,14 +79,10 @@ export function TopBar({
                 type="button"
                 onClick={onToggleMobileSidebar}
                 aria-label="Otwórz menu biblioteki"
-                className={cn(
-                  "flex size-9 shrink-0 items-center justify-center rounded-lg lg:hidden",
-                  "text-muted-foreground transition-colors",
-                  "hover:bg-muted hover:text-foreground",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
-                )}
+                title="Menu"
+                className={cn(iconButtonClassName, "lg:hidden")}
               >
-                <Menu className="size-[19px]" strokeWidth={1.8} />
+                <Menu size={19} strokeWidth={1.8} />
               </button>
             )}
 
@@ -85,14 +93,9 @@ export function TopBar({
                   onClick={onBack}
                   aria-label="Wróć do poprzedniej strony"
                   title="Wróć"
-                  className={cn(
-                    "flex size-9 shrink-0 items-center justify-center rounded-lg",
-                    "text-muted-foreground transition-colors",
-                    "hover:bg-muted hover:text-foreground",
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
-                  )}
+                  className={iconButtonClassName}
                 >
-                  <ArrowLeft className="size-[18px]" strokeWidth={1.8} />
+                  <ArrowLeft size={18} strokeWidth={1.8} />
                 </button>
 
                 <div className="h-5 w-px shrink-0 bg-border/70" />
@@ -175,23 +178,65 @@ export function TopBar({
             </div>
           </div>
 
-          {/* Back to knowledge base */}
-          <div className="flex shrink-0 items-center">
+          {/* Workspace shortcuts */}
+          <div className="flex shrink-0 items-center gap-1.5">
+            {workspaceId && (
+              <>
+                {/* New article */}
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigate(`/workspace/${workspaceId}/articles/new`)
+                  }
+                  aria-label="Nowy artykuł"
+                  title="Nowy artykuł"
+                  className={cn(
+                    "group flex size-9 items-center justify-center rounded-xl",
+                    "bg-primary/10 text-primary",
+                    "transition-all duration-200",
+                    "hover:bg-primary/15 hover:shadow-sm",
+                    "active:scale-95",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+                  )}
+                >
+                  <Plus size={19} strokeWidth={2} />
+                </button>
+
+                {/* Activity */}
+                <button
+                  type="button"
+                  onClick={() => navigate(`/workspace/${workspaceId}/activity`)}
+                  aria-label="Historia zmian"
+                  title="Historia zmian"
+                  className={iconButtonClassName}
+                >
+                  <History size={18} strokeWidth={1.8} />
+                </button>
+
+                {/* Settings */}
+                <button
+                  type="button"
+                  onClick={() => navigate(`/workspace/${workspaceId}/settings`)}
+                  aria-label="Ustawienia biblioteki"
+                  title="Ustawienia biblioteki"
+                  className={iconButtonClassName}
+                >
+                  <Settings size={18} strokeWidth={1.8} />
+                </button>
+              </>
+            )}
+
+            <div className="mx-1.5 h-5 w-px bg-border/70" />
+
+            {/* Back to knowledge base */}
             <button
               type="button"
               onClick={() => navigate("/")}
-              className={cn(
-                "inline-flex h-9 items-center gap-2 rounded-lg px-2.5",
-                "text-[13px] font-medium text-muted-foreground",
-                "transition-colors hover:bg-muted hover:text-foreground",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
-              )}
+              aria-label="Powrót do Bazy wiedzy"
+              title="Powrót do Bazy wiedzy"
+              className={cn(iconButtonClassName, "text-muted-foreground/80")}
             >
-              <ArrowUpLeft className="size-[17px] shrink-0" strokeWidth={1.8} />
-
-              <span className="hidden sm:inline">Powrót do Bazy wiedzy</span>
-
-              <span className="sm:hidden">Baza wiedzy</span>
+              <ArrowLeftFromLine size={18} strokeWidth={1.8} />
             </button>
           </div>
         </div>

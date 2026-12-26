@@ -8,6 +8,10 @@ const add = (payload) => {
   return API.post(`${BASE_URL}`, payload);
 };
 
+const findByWorkspace = (workspaceId: string) => {
+  return API.get(`${BASE_URL}/${workspaceId}/articles`);
+};
+
 const findOne = (workspaceId: string, articleId: string) => {
   return API.get(`${BASE_URL}/${workspaceId}/articles/${articleId}`);
 };
@@ -25,6 +29,7 @@ const updateOne = (workspaceId: string, articleId: string, payload: {}) => {
 
 export const workspaceArticlesService = {
   add,
+  findByWorkspace,
   findOne,
   findByFolder,
   updateOne,

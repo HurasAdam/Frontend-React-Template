@@ -1,17 +1,6 @@
 /** @copyright 2026 Adam Huras · @license Apache-2.0 */
 
-import type { LucideIcon } from "lucide-react";
-import {
-  BookOpen,
-  BriefcaseBusiness,
-  Crown,
-  Folder,
-  Grid2X2,
-  Layers2,
-  List,
-  Plus,
-  Rocket,
-} from "lucide-react";
+import { Crown, Folder, Grid2X2, Layers2, List, Plus } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -24,7 +13,7 @@ interface UserCollection {
   name: string;
   description: string;
   labelColor: string;
-  iconKey: string;
+  emoji: string;
   articlesCount: number;
   owner: {
     name: string;
@@ -34,17 +23,6 @@ interface UserCollection {
 }
 
 type ViewMode = "grid" | "list";
-
-const workspaceIconMap: Record<string, LucideIcon> = {
-  Rocket,
-  BookOpen,
-  BriefcaseBusiness,
-  Folder,
-};
-
-const getWorkspaceIcon = (iconKey: string): LucideIcon => {
-  return workspaceIconMap[iconKey] ?? Folder;
-};
 
 const getIconBackground = (color: string) => {
   return `${color}1A`;
@@ -63,20 +41,6 @@ const formatArticlesCount = (count: number) => {
   }
 
   return `${count} artykułów`;
-};
-
-const formatDate = (date?: string) => {
-  if (!date) return "—";
-
-  const parsedDate = new Date(date);
-
-  if (Number.isNaN(parsedDate.getTime())) return "—";
-
-  return new Intl.DateTimeFormat("pl-PL", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(parsedDate);
 };
 
 interface UserCollectionsSectionProps {
@@ -229,8 +193,6 @@ interface CollectionCardProps {
 }
 
 const CollectionCard = ({ collection, onClick }: CollectionCardProps) => {
-  const Icon = getWorkspaceIcon(collection.iconKey);
-
   return (
     <button
       type="button"
@@ -242,15 +204,12 @@ const CollectionCard = ({ collection, onClick }: CollectionCardProps) => {
     >
       <div className="flex min-w-0 items-center gap-3">
         <div
-          className="flex size-9 shrink-0 items-center justify-center rounded-lg"
+          className="flex size-9 shrink-0 items-center justify-center rounded-lg text-[21px]"
           style={{
             backgroundColor: getIconBackground(collection.labelColor),
           }}
         >
-          <Icon
-            className="size-[18px]"
-            style={{ color: collection.labelColor }}
-          />
+          {collection.emoji || "📚"}
         </div>
 
         <div className="min-w-0 flex-1">
@@ -304,60 +263,51 @@ const CollectionTable = ({
 
           {/* TABLE ROWS */}
           <div className="divide-y divide-border/60">
-            {collections.map((collection) => {
-              const Icon = getWorkspaceIcon(collection.iconKey);
-
-              return (
-                <button
-                  key={collection.id}
-                  type="button"
-                  onClick={() => onSelectCollection?.(collection)}
-                  className={cn(
-                    "group grid w-full grid-cols-[minmax(280px,1fr)_140px_180px] items-center gap-4 px-4 py-2.5 text-left transition-colors",
-                    "hover:bg-muted/30 focus-visible:bg-muted/30 focus-visible:outline-none",
-                  )}
-                >
-                  {/* COLLECTION */}
-                  <div className="flex min-w-0 items-center gap-3">
-                    <div
-                      className="flex size-8 shrink-0 items-center justify-center rounded-md"
-                      style={{
-                        backgroundColor: getIconBackground(
-                          collection.labelColor,
-                        ),
-                      }}
-                    >
-                      <Icon
-                        className="size-4"
-                        style={{ color: collection.labelColor }}
-                      />
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <span className="truncate text-xs font-semibold text-foreground">
-                        {collection.name}
-                      </span>
-
-                      <p className="truncate text-[11px] text-muted-foreground">
-                        {collection.description}
-                      </p>
-                    </div>
+            {collections.map((collection) => (
+              <button
+                key={collection.id}
+                type="button"
+                onClick={() => onSelectCollection?.(collection)}
+                className={cn(
+                  "group grid w-full grid-cols-[minmax(280px,1fr)_140px_180px] items-center gap-4 px-4 py-2.5 text-left transition-colors",
+                  "hover:bg-muted/30 focus-visible:bg-muted/30 focus-visible:outline-none",
+                )}
+              >
+                {/* COLLECTION */}
+                <div className="flex min-w-0 items-center gap-3">
+                  <div
+                    className="flex size-8 shrink-0 items-center justify-center rounded-md text-[19px]"
+                    style={{
+                      backgroundColor: getIconBackground(collection.labelColor),
+                    }}
+                  >
+                    {collection.emoji || "📚"}
                   </div>
 
-                  {/* ARTICLES */}
-                  <span className="text-xs text-muted-foreground">
-                    {formatArticlesCount(collection.articlesCount)}
-                  </span>
+                  <div className="min-w-0 flex-1">
+                    <span className="truncate text-xs font-semibold text-foreground">
+                      {collection.name}
+                    </span>
 
-                  {/* OWNER */}
-                  <span className="truncate text-xs text-muted-foreground">
-                    {collection.owner
-                      ? `${collection.owner.name} ${collection.owner.surname}`
-                      : "—"}
-                  </span>
-                </button>
-              );
-            })}
+                    <p className="truncate text-[11px] text-muted-foreground">
+                      {collection.description}
+                    </p>
+                  </div>
+                </div>
+
+                {/* ARTICLES */}
+                <span className="text-xs text-muted-foreground">
+                  {formatArticlesCount(collection.articlesCount)}
+                </span>
+
+                {/* OWNER */}
+                <span className="truncate text-xs text-muted-foreground">
+                  {collection.owner
+                    ? `${collection.owner.name} ${collection.owner.surname}`
+                    : "—"}
+                </span>
+              </button>
+            ))}
           </div>
         </div>
       </div>

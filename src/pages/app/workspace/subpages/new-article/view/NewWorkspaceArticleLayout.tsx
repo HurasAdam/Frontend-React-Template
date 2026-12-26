@@ -1,4 +1,4 @@
-import { FilePlus, LayoutDashboard } from "lucide-react";
+import { FilePlus } from "lucide-react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { PageContainer } from "../../../../../../components/shared/PageContainer";
 import { TopBar } from "../../../../../../components/topbar/workspace-topbar";
@@ -11,12 +11,6 @@ export const NewWorkspaceArticleLayout = () => {
   return (
     <>
       <TopBar
-        rootBreadcrumb={{
-          label: "Tablica",
-          href: `/workspace/${workspace.id}`,
-          icon: LayoutDashboard,
-          iconClassName: "text-muted-foreground",
-        }}
         breadcrumbs={[
           {
             label: "Nowy artykuł",
@@ -30,9 +24,7 @@ export const NewWorkspaceArticleLayout = () => {
       />
 
       <PageContainer variant="wide">
-        <div className="w-full px-4 py-6 sm:px-6 lg:px-8 lg:py-8 xl:px-10">
-          <NewWorkspaceArticlePage />
-        </div>
+        <NewWorkspaceArticlePage />
       </PageContainer>
     </>
   );

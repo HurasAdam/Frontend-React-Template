@@ -13,6 +13,14 @@ export const useFindWorkspaceArticlesByFolderQuery = (
   });
 };
 
+export const useFindArticlesByWorkspaceQuery = (workspaceId?: string) => {
+  return useQuery({
+    queryKey: ["workspace-articles", workspaceId],
+    queryFn: () => workspaceArticlesService.findByWorkspace(workspaceId!),
+    enabled: !!workspaceId,
+  });
+};
+
 export const useFindOneWorkspaceArticleQuery = (
   workspaceId?: string,
   articleId?: string,
